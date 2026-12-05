@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Image Grid Composer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section class="gallery-section menu-block" id="menu-gallery">
+      <div class="menu-title">Gallery</div>
+      <label class="upload gallery-upload"
+        >+ Aggiungi immagini
+        <input id="files" type="file" accept="image/*" multiple
+      /></label>
+      <section class="gallery" id="gallery">
+        <span class="muted"
+          >Carica una o più immagini, poi selezionale e trascina sulla
+          griglia.</span
+        >
+      </section>
+    </section>
+    <main>
+      <aside class="panel settings-panel">
+        <section
+          class="menu-section preset-menu-section menu-block"
+          id="canvasMenu"
+        >
+          <div class="menu-title">Dimensioni canvas</div>
+          <div class="menu-section-content">
+            <label class="preset-selector"
+              >Preset
+              <select id="preset">
+                <option value="custom">Personalizzato</option>
+                <option value="instax-safe">Instax Wide (safe edge)</option>
+                <option value="instax-edge">Instax Wide (up to edge)</option>
+              </select></label
+            >
+            <div class="two">
+              <label
+                >Larghezza px
+                <input id="width" type="number" min="1" value="1434" /></label
+              ><label
+                >Altezza px
+                <input id="height" type="number" min="1" value="902"
+              /></label>
+            </div>
+            <div class="two">
+              <label
+                >Larghezza mm
+                <input
+                  id="widthMm"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value="379.39" /></label
+              ><label
+                >Altezza mm
+                <input
+                  id="heightMm"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value="238.65"
+              /></label>
+            </div>
+            <button type="button" class="lock-button" id="lockMm">
+              🔓 Blocca mm</button
+            ><label
+              >DPI
+              <input
+                id="dpi"
+                type="number"
+                min="1"
+                step="1"
+                value="96" /></label
+            ><button type="button" class="lock-button" id="lockDpi">
+              🔓 Blocca DPI</button
+            ><label
+              >Aspect ratio
+              <input
+                id="aspectRatio"
+                type="text"
+                value="1434:902"
+                inputmode="decimal" /></label
+            ><button type="button" class="lock-button" id="aspectMode">
+              ↕ Cambiando ratio modifica altezza
+            </button>
+            <h3>Safe area</h3>
+            <div class="two">
+              <label
+                >Alto
+                <input id="safeTop" type="number" min="0" value="51" /></label
+              ><label
+                >Sinistra
+                <input id="safeLeft" type="number" min="0" value="81" /></label
+              ><label
+                >Basso
+                <input
+                  id="safeBottom"
+                  type="number"
+                  min="0"
+                  value="50" /></label
+              ><label
+                >Destra <input id="safeRight" type="number" min="0" value="81"
+              /></label>
+            </div>
+            <label
+              >Uso safe area
+              <select id="safeMode">
+                <option value="overlay">Solo overlay</option>
+                <option value="layout">Rispetta nel layout</option>
+              </select></label
+            >
+          </div>
+        </section>
+        <section class="menu-section menu-block" id="gridMenu">
+          <div class="menu-title">Griglia e padding</div>
+          <div class="menu-section-content">
+            <div class="two">
+              <label
+                >Righe
+                <input
+                  id="rows"
+                  type="number"
+                  min="1"
+                  max="20"
+                  value="1" /></label
+              ><label
+                >Colonne
+                <input id="columns" type="number" min="1" max="20" value="2"
+              /></label>
+            </div>
+            <div class="two">
+              <label
+                >Padding esterno
+                <input
+                  id="outerPadding"
+                  type="number"
+                  min="0"
+                  value="0" /></label
+              ><label
+                >Padding immagini<br /><small class="field-help"
+                  >solo tra elementi della griglia</small
+                ><input id="imagePadding" type="number" min="0" value="0"
+              /></label>
+            </div>
+            <label
+              >Colore sfondo <input id="bgColor" type="color" value="#ffffff"
+            /></label>
+          </div>
+        </section>
+        <section class="menu-section menu-block" id="patternMenu">
+          <div class="menu-title">Pattern</div>
+          <div class="menu-section-content">
+            <label
+              >Texture
+              <select id="pattern">
+                <option value="none">Nessuna</option>
+                <option value="dots">Puntini</option>
+                <option value="grid">Griglia</option>
+                <option value="diagonal">Diagonale</option>
+                <option value="paper">Carta</option>
+                <option value="custom">Personalizzata</option>
+              </select></label
+            ><label
+              >Carica texture
+              <input id="textureFile" type="file" accept="image/*,.svg"
+            /></label>
+            <div class="two">
+              <label
+                >Fondo texture
+                <input id="textureBg" type="color" value="#f5f1e8" /></label
+              ><label
+                >Colore pattern
+                <input id="textureFg" type="color" value="#b8b0a0"
+              /></label>
+            </div>
+            <label class="checkbox-label"
+              ><input id="textureTransparent" type="checkbox" /> Sfondo texture
+              trasparente</label
+            >
+            <div class="two">
+              <label
+                >Zoom texture
+                <input
+                  id="patternScale"
+                  type="number"
+                  min="0.1"
+                  step="0.1"
+                  value="1" /></label
+              ><label
+                >Opacità
+                <input
+                  id="patternOpacity"
+                  type="number"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="1" /></label
+              ><label
+                >Pos X <input id="patternX" type="number" value="0" /></label
+              ><label
+                >Pos Y <input id="patternY" type="number" value="0"
+              /></label>
+            </div>
+          </div>
+        </section>
+        <section class="menu-section menu-block" id="menu-export">
+          <div class="menu-title">Export</div>
+          <div class="menu-section-content">
+            <div class="two">
+              <label
+                >Formato
+                <select id="format">
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPEG</option>
+                </select></label
+              ><label
+                >Qualità
+                <input
+                  id="quality"
+                  type="number"
+                  min="0.1"
+                  max="1"
+                  step="0.05"
+                  value="0.92"
+              /></label>
+            </div>
+            <button id="download">Scarica</button
+            ><button id="clear" class="secondary">Rimuovi composizione</button>
+          </div>
+        </section>
+      </aside>
+      <section class="workspace">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="canvas-zoom">
+          <div class="zoom-presets">
+            <button type="button" data-view-zoom="0.5">50%</button
+            ><button type="button" data-view-zoom="0.75">75%</button
+            ><button type="button" data-view-zoom="1">100%</button
+            ><button type="button" data-view-zoom="1.25">125%</button
+            ><button type="button" data-view-zoom="1.5">150%</button>
+          </div>
+          <div class="fit-presets">
+            <button type="button" data-view-fit="width">Fit orizzontale</button
+            ><button type="button" data-view-fit="height">Fit verticale</button
+            ><button type="button" data-view-fit="both">Fit entrambi</button>
+          </div>
+        </div>
+        <div class="zoom-readout" id="zoomReadout"></div>
+        <div class="aspect-readout" id="aspectReadout"></div>
+      </section>
+      <aside class="panel inspector">
+        <section
+          class="menu-section image-menu-section menu-block"
+          id="menu-image"
+        >
+          <div class="menu-title">Controlli singola immagine</div>
+          <div class="menu-section-content">
+            <h2>Immagine selezionata</h2>
+            <div id="emptyInspector" class="muted">
+              Nessuna immagine assegnata.
+            </div>
+            <div id="inspectorBody" hidden>
+              <p id="selectedName"></p>
+              <label class="checkbox-label"
+                ><input id="snap" type="checkbox" checked /> Snap bordi immagine
+                alla griglia</label
+              >
+              <div class="two">
+                <label
+                  >Righe span
+                  <input id="rowSpan" type="number" min="1" value="1" /></label
+                ><label
+                  >Colonne span
+                  <input id="colSpan" type="number" min="1" value="1"
+                /></label>
+              </div>
+              <label
+                >Fit
+                <select id="fit">
+                  <option value="cover">Cover</option>
+                  <option value="contain">Contain</option>
+                </select></label
+              >
+              <label
+                >Rotazione
+                <input
+                  id="rotation"
+                  type="range"
+                  min="-360"
+                  max="360"
+                  step="1"
+                  value="0"
+                /><output id="rotationOut">0°</output></label
+              >
+              <div
+                class="quick-buttons"
+                data-target="rotation"
+                data-values="-90,-45,0,45,90"
+              >
+                <button type="button">-90°</button
+                ><button type="button">-45°</button
+                ><button type="button">0°</button
+                ><button type="button">45°</button
+                ><button type="button">90°</button>
+              </div>
+              <div
+                class="quick-buttons"
+                data-target="rotation"
+                data-values="0,90,180,270"
+              >
+                <button type="button">Reset 0</button
+                ><button type="button">90°</button
+                ><button type="button">180°</button
+                ><button type="button">270°</button>
+              </div>
+              <label
+                >Zoom
+                <input
+                  id="imageZoom"
+                  type="range"
+                  min="0.1"
+                  max="4"
+                  step="0.01"
+                  value="1"
+                /><output id="imageZoomOut">1×</output></label
+              >
+              <div
+                class="quick-buttons"
+                data-target="imageZoom"
+                data-delta="0.05"
+              >
+                <button type="button" data-action="minus">−5%</button
+                ><button type="button" data-action="plus">+5%</button
+                ><button type="button" data-action="reset">Reset</button>
+              </div>
+              <div class="two">
+                <label>Pan X <input id="panX" type="number" value="0" /></label
+                ><label
+                  >Pan Y <input id="panY" type="number" value="0"
+                /></label>
+              </div>
+              <div
+                class="quick-buttons"
+                data-target="panX"
+                data-steps="-50,-10,-5,5,10,50"
+              >
+                <button type="button">−50</button
+                ><button type="button">−10</button
+                ><button type="button">−5</button
+                ><button type="button">+5</button
+                ><button type="button">+10</button
+                ><button type="button">+50</button
+                ><button type="button" data-action="reset">Reset X</button>
+              </div>
+              <div
+                class="quick-buttons"
+                data-target="panY"
+                data-steps="-50,-10,-5,5,10,50"
+              >
+                <button type="button">−50</button
+                ><button type="button">−10</button
+                ><button type="button">−5</button
+                ><button type="button">+5</button
+                ><button type="button">+10</button
+                ><button type="button">+50</button
+                ><button type="button" data-action="reset">Reset Y</button>
+              </div>
+              <div class="buttons">
+                <button id="mirrorX">Mirror X</button
+                ><button id="mirrorY">Mirror Y</button
+                ><button id="resetTransform" class="secondary">Reset</button
+                ><button id="deletePlacement" class="danger">Rimuovi</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <nav class="bottom-toolbar" aria-label="Menu principali">
+      <button
+        type="button"
+        data-menu="gallery"
+        aria-label="Gallery"
+        title="Gallery"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8" cy="9" r="1.5" />
+          <path d="m5 17 4-4 3 3 2-2 5 3" />
+        </svg></button
+      ><button
+        type="button"
+        data-menu="canvas"
+        aria-label="Canvas"
+        title="Canvas"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 7h8M8 11h8M8 15h5" />
+        </svg></button
+      ><button
+        type="button"
+        data-menu="grid"
+        aria-label="Griglia e padding"
+        title="Griglia e padding"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" />
+          <rect x="14" y="4" width="6" height="6" />
+          <rect x="4" y="14" width="6" height="6" />
+          <rect x="14" y="14" width="6" height="6" />
+        </svg></button
+      ><button
+        type="button"
+        data-menu="pattern"
+        aria-label="Pattern"
+        title="Pattern"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="6" r="1.5" />
+          <circle cx="12" cy="6" r="1.5" />
+          <circle cx="18" cy="6" r="1.5" />
+          <circle cx="6" cy="12" r="1.5" />
+          <circle cx="12" cy="12" r="1.5" />
+          <circle cx="18" cy="12" r="1.5" />
+          <circle cx="6" cy="18" r="1.5" />
+          <circle cx="12" cy="18" r="1.5" />
+          <circle cx="18" cy="18" r="1.5" />
+        </svg></button
+      ><button
+        type="button"
+        data-menu="image"
+        aria-label="Immagine"
+        title="Immagine"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8" cy="9" r="1.5" />
+          <path d="m5 17 4-4 3 3 3-4 4 5" />
+        </svg></button
+      ><button
+        type="button"
+        data-menu="export"
+        aria-label="Export"
+        title="Export"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
+        </svg>
+      </button>
+    </nav>
+    <script src="app.js"></script>
+  </body>
+</html>
