@@ -14,6 +14,7 @@ const presets = {
     r: 81,
     outer: 0,
     pad: 34,
+    dpi: 367.92,
     mode: "overlay",
   },
   "instax-edge": {
@@ -25,6 +26,7 @@ const presets = {
     r: 54,
     outer: 0,
     pad: 34,
+    dpi: 367.92,
     mode: "overlay",
   },
 };
@@ -52,6 +54,7 @@ const state = {
     dpi: 96,
     mmLocked: false,
     dpiLocked: false,
+    pxLocked: false,
     aspectMode: "height",
     snap: true,
     preset: "custom",
@@ -118,7 +121,15 @@ function loadUrl() {
   if (q.has("mmLocked")) state.settings.mmLocked = q.get("mmLocked") === "true";
   if (q.has("dpiLocked"))
     state.settings.dpiLocked = q.get("dpiLocked") === "true";
+  if (q.has("pxLocked"))
+    state.settings.pxLocked = q.get("pxLocked") === "true";
   if (q.has("aspectMode")) state.settings.aspectMode = q.get("aspectMode");
+  if (state.settings.pxLocked) {
+    state.settings.mmLocked = false;
+    state.settings.dpiLocked = false;
+  } else if (state.settings.mmLocked) {
+    state.settings.dpiLocked = false;
+  }
   syncControls();
 }
 function syncControls() {
@@ -150,6 +161,16 @@ function syncMetrics(changed) {
     h = Number(s.h),
     mw = (w / dpi) * 25.4,
     mh = (h / dpi) * 25.4;
+  if (s.pxLocked && changed && (changed === "widthMm" || changed === "heightMm")) {
+    let fixedMm =
+      changed === "widthMm"
+        ? Number($("widthMm").value)
+        : Number($("heightMm").value);
+    if (fixedMm) dpi = ((changed === "widthMm" ? w : h) / fixedMm) * 25.4;
+    s.dpi = dpi;
+    mw = (w / dpi) * 25.4;
+    mh = (h / dpi) * 25.4;
+  }
   if (s.mmLocked && changed && (changed === "w" || changed === "h")) {
     let fixedMm =
       changed === "w"
@@ -171,13 +192,18 @@ function syncMetrics(changed) {
   let g = gcd(w, h);
   $("aspectRatio").value = `${w / g}:${h / g}`;
   syncMetricUnits();
-  $("lockMm").textContent = s.mmLocked ? "🔒 mm bloccati" : "🔓 Blocca mm";
-  $("lockDpi").textContent = s.dpiLocked ? "🔒 DPI bloccati" : "🔓 Blocca DPI";
+  $("lockPx").textContent = s.pxLocked ? "🔒 px locked" : "🔓 Lock px";
+  $("lockMm").textContent = s.mmLocked ? "🔒 mm locked" : "🔓 Lock mm";
+  $("lockDpi").textContent = s.dpiLocked ? "🔒 DPI locked" : "🔓 Lock DPI";
   $("aspectMode").textContent =
     s.aspectMode === "height"
-      ? "↕ Cambiando ratio modifica altezza"
-      : "↔ Cambiando ratio modifica larghezza";
+      ? "↕ Changing ratio modifies height"
+      : "↔ Changing ratio modifies width";
   let presetLocked = s.preset !== "custom";
+  $("width").disabled = presetLocked || s.pxLocked;
+  $("height").disabled = presetLocked || s.pxLocked;
+  $("aspectRatio").disabled = presetLocked || s.pxLocked || s.mmLocked;
+  $("aspectMode").disabled = presetLocked || s.pxLocked || s.mmLocked;
   $("widthMm").disabled = presetLocked || s.mmLocked;
   $("heightMm").disabled = presetLocked || s.mmLocked;
   $("dpi").disabled = presetLocked || s.dpiLocked;
@@ -186,6 +212,12 @@ function metricEvents() {
   ["widthMm", "heightMm"].forEach((id) =>
     $(id).addEventListener("input", () => {
       let s = state.settings;
+      if (s.pxLocked) {
+        syncMetrics(id);
+        updateUrl();
+        render();
+        return;
+      }
       if (s.mmLocked) return;
       let dpi = Number(s.dpi) || 96;
       if (id === "widthMm")
@@ -218,15 +250,30 @@ function metricEvents() {
     updateUrl();
     render();
   });
+  $("lockPx").onclick = () => {
+    state.settings.pxLocked = !state.settings.pxLocked;
+    if (state.settings.pxLocked) {
+      state.settings.mmLocked = false;
+      state.settings.dpiLocked = false;
+    }
+    syncMetrics();
+    updateUrl();
+  };
   $("lockMm").onclick = () => {
     state.settings.mmLocked = !state.settings.mmLocked;
-    if (state.settings.mmLocked) state.settings.dpiLocked = false;
+    if (state.settings.mmLocked) {
+      state.settings.pxLocked = false;
+      state.settings.dpiLocked = false;
+    }
     syncMetrics();
     updateUrl();
   };
   $("lockDpi").onclick = () => {
     state.settings.dpiLocked = !state.settings.dpiLocked;
-    if (state.settings.dpiLocked) state.settings.mmLocked = false;
+    if (state.settings.dpiLocked) {
+      state.settings.pxLocked = false;
+      state.settings.mmLocked = false;
+    }
     syncMetrics();
     updateUrl();
   };
@@ -246,7 +293,10 @@ function updateUrl() {
 function settingEvents() {
   for (const [id, key] of Object.entries(controls))
     $(id).addEventListener("input", () => {
-      let v = $(id).value;
+      let s = state.settings,
+        oldW = s.w,
+        oldH = s.h,
+        v = $(id).value;
       state.settings[key] = [
         "mode",
         "pattern",
@@ -259,6 +309,10 @@ function settingEvents() {
         : key === "textureTransparent" || key === "snap"
           ? $(id).checked
           : Number(v);
+      if ((key === "w" || key === "h") && s.mmLocked) {
+        if (key === "w" && oldW) s.h = Math.max(1, Math.round((s.w * oldH) / oldW));
+        if (key === "h" && oldH) s.w = Math.max(1, Math.round((s.h * oldW) / oldH));
+      }
       if (key === "w" || key === "h") syncMetrics(id);
       render();
       refreshChoiceGroups();
@@ -285,6 +339,7 @@ function settingEvents() {
       r: p.r,
       outer: p.outer,
       pad: p.pad,
+      dpi: p.dpi,
       mode: p.mode,
     });
     setPresetLock(true);
@@ -310,7 +365,7 @@ function addFiles(files) {
     im.onerror = () => {
       state.images = state.images.filter((x) => x !== entry);
       renderGallery();
-      alert(`Impossibile caricare ${file.name}`);
+      alert(`Unable to load ${file.name}`);
     };
     im.src = src;
     state.images.push(entry);
@@ -345,7 +400,7 @@ function renderGallery() {
   g.innerHTML = "";
   if (!state.images.length) {
     g.innerHTML =
-      '<span class="muted">Carica una o più immagini, poi selezionale e trascina sulla griglia.</span>';
+      '<span class="muted">Upload one or more images, then select them and drag them onto the grid.</span>';
     return;
   }
   state.images.forEach((im, i) => {
@@ -438,6 +493,7 @@ function render(includeGuides = true) {
     ctx.restore();
   }
   state.placements.forEach((p) => drawPlacement(p, includeGuides));
+  if (includeGuides) drawEmptySlotLabels();
   if (includeGuides && s.mode === "overlay") {
     ctx.save();
     ctx.strokeStyle = "#d34b4b";
@@ -453,6 +509,33 @@ function render(includeGuides = true) {
   $("aspectReadout").textContent =
     `Aspect ratio canvas: ${s.w / g}:${s.h / g} (${(s.w / s.h).toFixed(3)})`;
   syncMetricUnits();
+}
+function drawEmptySlotLabels() {
+  let s = state.settings,
+    l = layout(),
+    occupied = new Set();
+  state.placements.forEach((p) => {
+    for (let r = p.row; r < p.row + p.rowSpan; r++)
+      for (let c = p.col; c < p.col + p.colSpan; c++)
+        occupied.add(`${r}:${c}`);
+  });
+  let freeNumber = 1;
+  ctx.save();
+  ctx.fillStyle = "#66758a";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `${Math.max(14, Math.min(36, Math.min(l.cw, l.ch) * 0.18))}px system-ui, sans-serif`;
+  for (let r = 0; r < s.rows; r++) {
+    for (let c = 0; c < s.cols; c++) {
+      if (occupied.has(`${r}:${c}`)) continue;
+      ctx.fillText(
+        String(freeNumber++),
+        l.x + c * l.stepX + l.cw / 2,
+        l.y + r * l.stepY + l.ch / 2,
+      );
+    }
+  }
+  ctx.restore();
 }
 function drawPattern() {
   let s = state.settings;
@@ -628,7 +711,6 @@ canvas.onpointerdown = (e) => {
     state.selectedImage = p.imageId;
     renderGallery();
     renderInspector();
-    if (!$("menu-image").classList.contains("menu-visible")) showMenu("image");
   }
   if (p) {
     if (e.pointerType === "mouse" && pointers.size === 1) {
@@ -942,10 +1024,10 @@ function inspectorEvents() {
   };
 }
 function presetDescription(value) {
-  if (value === "custom") return "Imposta manualmente tutti i parametri";
+  if (value === "custom") return "Set all parameters manually";
   let p = presets[value];
   if (!p) return "";
-  return `${p.w}×${p.h}px · safe ${p.t}/${p.l}/${p.b}/${p.r}px · padding esterno ${p.outer}px · padding immagini ${p.pad}px`;
+  return `${p.w}×${p.h}px · ${p.dpi} DPI · safe ${p.t}/${p.l}/${p.b}/${p.r}px · outer padding ${p.outer}px · image padding ${p.pad}px`;
 }
 function refreshChoiceGroups() {
   document.querySelectorAll(".choice-group").forEach((g) => {
@@ -959,6 +1041,7 @@ function setPresetLock(locked) {
   let ids = [
     "width",
     "height",
+    "lockPx",
     "widthMm",
     "heightMm",
     "lockMm",
@@ -994,26 +1077,26 @@ function setPresetLock(locked) {
 }
 function enhanceSelects() {
   let descriptions = {
-    preset: ["Imposta dimensioni e safe area", "Personalizzato"],
+    preset: ["Set canvas size and safe area", "Custom"],
     safeMode: [
-      "La guida resta visibile ma non vincola il layout",
-      "Padding e griglia partono dalla safe area",
+      "The guide remains visible without affecting the layout",
+      "Padding and grid start from the safe area",
     ],
     fit: [
-      "Riempie la cella, eventualmente ritagliando",
-      "Mostra tutta l’immagine, eventualmente lasciando spazio",
+      "Fills the cell, cropping if needed",
+      "Shows the entire image, leaving empty space if needed",
     ],
     format: [
-      "Trasparenza e qualità lossless",
-      "File più piccolo, qualità configurabile",
+      "Transparency and lossless quality",
+      "Smaller file, configurable quality",
     ],
     pattern: [
-      "Nessuna texture",
-      "Puntini",
-      "Griglia",
-      "Diagonale",
-      "Carta",
-      "Texture caricata",
+      "No texture",
+      "Dots",
+      "Grid",
+      "Diagonal",
+      "Paper",
+      "Uploaded texture",
     ],
   };
   document.querySelectorAll("select").forEach((s) => {
@@ -1138,7 +1221,7 @@ function enhanceNumbers() {
         let b = document.createElement("button");
         b.type = "button";
         b.textContent = `${sign < 0 ? "−" : "+"}${step}`;
-        b.title = `${sign < 0 ? "Diminuisci" : "Aumenta"} di ${step}`;
+        b.title = `${sign < 0 ? "Decrease" : "Increase"} by ${step}`;
         b.onclick = () => {
           input.value = Number(input.value || 0) + sign * step;
           input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1149,7 +1232,7 @@ function enhanceNumbers() {
     let reset = document.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset";
-    reset.title = "Ripristina il valore iniziale";
+    reset.title = "Restore the initial value";
     reset.onclick = () => {
       input.value = defaults[input.id] ?? 0;
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1196,7 +1279,7 @@ $("download").onclick = () => {
     (b) => {
       render();
       if (!b) {
-        alert("Esportazione non riuscita.");
+        alert("Export failed.");
         return;
       }
       let url = URL.createObjectURL(b),

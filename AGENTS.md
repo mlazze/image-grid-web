@@ -36,12 +36,12 @@ I menu sono toggle:
 - al massimo un menu è visibile alla volta;
 - il menu attivo è evidenziato nella toolbar.
 
-I menu sono sezioni HTML normali, senza elementi `<details>`/`<summary>`. Sono mostrati/nascosti esclusivamente dalla toolbar. Un solo menu può essere visibile alla volta; cliccando di nuovo l’icona attiva, tutti i menu si chiudono.
+I menu sono sezioni HTML normali, senza elementi `<details>`/`<summary>`. Sono mostrati/nascosti esclusivamente dalla toolbar. Un solo menu può essere visibile alla volta; cliccando di nuovo l’icona attiva, tutti i menu si chiudono. La selezione di un’immagine sulla griglia aggiorna la selezione ma non apre automaticamente il menu Immagine.
 
 Su mobile:
 
 - il canvas resta nell’area principale;
-- il menu selezionato appare come pannello dal fondo del viewport;
+- il menu selezionato appare nell’area principale senza sovrapporsi al canvas, che si ridimensiona nello spazio residuo;
 - la toolbar resta sempre accessibile nel footer sotto l’area principale;
 - sidebar e pannelli hanno scroll autonomo;
 - il canvas non deve essere deformato o stirato.
@@ -85,7 +85,7 @@ Default:
 
 Il canvas viene renderizzato con Canvas 2D. Il canvas di export mantiene sempre la risoluzione reale; lo zoom visuale non cambia l’output.
 
-La griglia deve mantenere il rapporto d’aspetto e mostrare i gap tra celle.
+La griglia deve mantenere il rapporto d’aspetto e mostrare i gap tra celle. Gli slot liberi mostrano un numero progressivo (1, 2, 3, …) come guida visiva; le numerazioni non vengono incluse nell’export.
 
 ### Padding
 
@@ -128,6 +128,7 @@ Canvas: 1434×902 px
 Safe area: top 51, left 81, bottom 50, right 81 px
 Padding esterno: 0 px
 Padding immagini: 34 px
+DPI: 367.92
 ```
 
 ### Instax Wide — up to edge
@@ -137,6 +138,7 @@ Canvas: 1434×902 px
 Safe area: top 44, left 54, bottom 43, right 54 px
 Padding esterno: 0 px
 Padding immagini: 34 px
+DPI: 367.92
 ```
 
 Quando è selezionato un preset, i controlli del canvas/safe area/pattern vengono bloccati, mentre restano modificabili:
@@ -160,6 +162,7 @@ Controlli disponibili:
 - larghezza/altezza mm;
 - DPI;
 - aspect ratio;
+- blocco px;
 - blocco mm;
 - blocco DPI.
 
@@ -169,16 +172,17 @@ Conversione:
 mm = px / DPI × 25.4
 ```
 
-Larghezza e altezza px restano sempre modificabili e determinano l’aspect ratio.
+Larghezza e altezza px determinano l’aspect ratio e possono essere bloccate con il comando `Lock px`; quando il blocco è attivo, i campi px e aspect ratio non sono modificabili direttamente.
 
 Il campo aspect ratio è calcolato ma modificabile. Il comando associato sceglie quale dimensione aggiornare quando cambia il ratio:
 
 - default: cambia altezza;
 - alternativa: cambia larghezza.
 
-I blocchi mm e DPI sono mutuamente esclusivi:
+I blocchi px, mm e DPI sono mutuamente esclusivi: uno solo può essere attivo alla volta e il valore bloccato non è modificabile direttamente. Il blocco px riguarda la modifica diretta dei valori px e non impedisce il ricalcolo derivante dai campi mm/DPI:
 
-- mm bloccati: cambiando px si ricalcola il DPI;
+- px bloccati: cambiando una dimensione mm si ricalcolano l’altra dimensione mm e il DPI, mantenendo fissi i valori px;
+- mm bloccati: cambiando px si ricalcola il DPI e si mantiene il rapporto d’aspetto;
 - DPI bloccati: cambiando px si ricalcolano i mm.
 
 Ogni numero espresso in px mostra anche la conversione calcolata in mm accanto o sotto al campo.
@@ -296,11 +300,12 @@ L’export usa la risoluzione reale del canvas e non include:
 
 ## Regole UI
 
-- I controlli principali devono essere leggibili e touch-friendly.
-- Gli input number hanno pulsanti di incremento/decremento contestuali e Reset.
+- I controlli principali devono essere leggibili e touch-friendly, usando font di sistema e un carattere monospace solo per i valori tecnici, con font/spazi ridotti ma non inferiori a circa 14 px per i testi dei controlli.
+- Gli input number hanno pulsanti di incremento/decremento contestuali e Reset; i pulsanti rapidi appaiono come overlay senza spostare il layout. I campi Pan X/Y usano i pulsanti contestuali in overlay, come gli altri campi numerici.
 - Le unità (`px`, `mm`, `DPI`, ecc.) devono essere visibili.
+- Gli input affiancati devono restare allineati anche quando uno dei campi mostra un testo di aiuto.
 - I quick control `±` sono volutamente compatti e secondari rispetto agli input.
-- Le scelte con poche opzioni usano liste di opzioni leggibili, non card strette con testo troncato.
+- Le scelte con poche opzioni usano liste di opzioni leggibili, non card strette con testo troncato; lo stile usa superfici leggere, bordi sottili e ombre discrete invece di un aspetto da form Bootstrap.
 - Lo stato selezionato viene indicato dal colore/bordo; non aggiungere check decorativi alle opzioni radio.
 - Le icone della toolbar devono avere tooltip e `aria-label`.
 - I menu devono poter essere usati senza scroll globale del body.
