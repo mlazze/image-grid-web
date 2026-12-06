@@ -1,4 +1,237 @@
 const $ = (id) => document.getElementById(id);
+const LANGUAGE = "en";
+const STRINGS = {
+  en: {
+    appTitle: "Image Grid Composer",
+    gallery: {
+      title: "Gallery",
+      addImages: "+ Add images",
+      empty: "Upload images, then drag them onto the grid.",
+    },
+    canvas: {
+      title: "Canvas",
+      dimensions: "Canvas",
+      preset: "Preset",
+      custom: "Custom",
+      presetSafe: "Instax Wide (safe edge)",
+      presetEdge: "Instax Wide (up to edge)",
+      widthPx: "Width px",
+      heightPx: "Height px",
+      widthMm: "Width mm",
+      heightMm: "Height mm",
+      lockPx: "🔓 Lock px",
+      lockMm: "🔓 Lock mm",
+      lockDpi: "🔓 Lock DPI",
+      pxLocked: "🔒 px locked",
+      mmLocked: "🔒 mm locked",
+      dpiLocked: "🔒 DPI locked",
+      dpi: "DPI",
+      aspectRatio: "Aspect ratio",
+      ratioHeight: "Keep height",
+      ratioWidth: "Keep width",
+      ratioHeightHelp: "When the ratio changes, adjust the height",
+      ratioWidthHelp: "When the ratio changes, adjust the width",
+      safeArea: "Safe area",
+      top: "Top",
+      left: "Left",
+      bottom: "Bottom",
+      right: "Right",
+      safeUsage: "Safe area usage",
+      overlay: "Overlay only",
+      layout: "Respect in layout",
+      aspectReadout: "Canvas aspect ratio: {ratio} ({decimal})",
+      presetSummary: "{width}×{height} px · {widthMm}×{heightMm} mm",
+      customDescription: "Set all parameters manually",
+      status: "{width} × {height} px · {widthMm} × {heightMm} mm · {rows} × {columns}",
+    },
+    grid: {
+      title: "Grid",
+      rows: "Rows",
+      columns: "Columns",
+      outerSpacing: "Outer space",
+      imageSpacing: "Image gap",
+      imageSpacingHelp: "Spacing between grid items only",
+      background: "Background",
+    },
+    pattern: {
+      title: "Spacing",
+      texture: "Texture",
+      none: "None",
+      dots: "Dots",
+      grid: "Grid",
+      diagonal: "Diagonal",
+      paper: "Paper",
+      custom: "Custom",
+      upload: "Upload texture",
+      background: "Texture bg",
+      color: "Pattern color",
+      transparent: "Transparent bg",
+      zoom: "Texture zoom",
+      opacity: "Opacity",
+      positionX: "Position X",
+      positionY: "Position Y",
+    },
+    image: {
+      title: "Image",
+      selected: "Selected",
+      empty: "No image assigned.",
+      snap: "Snap to grid",
+      snapHelp: "Align image edges with nearby grid edges",
+      rowSpan: "Row span",
+      columnSpan: "Column span",
+      fit: "Fit",
+      cover: "Cover",
+      contain: "Contain",
+      coverHelp: "Fills the cell; may crop",
+      containHelp: "Shows the whole image",
+      rotation: "Rotation",
+      rotationValueLabel: "Rotation in degrees",
+      zoom: "Zoom",
+      zoomValueLabel: "Zoom level",
+      resetRotation: "Reset rotation",
+      resetZoom: "Reset zoom",
+      resetImage: "Reset image",
+      rotationControls: "Rotation controls",
+      rotationSteps: "Step",
+      rotationPresets: "Preset",
+      stepMinus90: "↺ 90°",
+      stepMinus45: "↺ 45°",
+      stepPlus45: "↻ 45°",
+      stepPlus90: "↻ 90°",
+      stepMinus90Title: "Rotate counterclockwise by 90 degrees",
+      stepMinus45Title: "Rotate counterclockwise by 45 degrees",
+      stepPlus45Title: "Rotate clockwise by 45 degrees",
+      stepPlus90Title: "Rotate clockwise by 90 degrees",
+      preset0: "0°",
+      preset180: "180°",
+      preset270: "270°",
+      preset0Title: "Set rotation to 0 degrees",
+      preset180Title: "Set rotation to 180 degrees",
+      preset270Title: "Set rotation to 270 degrees",
+      zoomMinus5: "−5%",
+      zoomPlus5: "+5%",
+      zoomOut5: "Zoom out by 5%",
+      zoomIn5: "Zoom in by 5%",
+      panX: "Pan X",
+      panY: "Pan Y",
+      flipHorizontal: "Flip horizontal",
+      flipVertical: "Flip vertical",
+      remove: "Remove",
+      selectedFile: "Image: {name}",
+    },
+    export: {
+      title: "Export",
+      format: "Format",
+      quality: "Quality",
+      download: "Download",
+      clear: "Clear",
+      clearFull: "Clear composition",
+      resetApp: "Start over",
+      resetAppHelp: "Reload without URL settings and clear all work",
+      resetAppConfirm: "Start over without URL parameters? This clears images, placements, and settings.",
+      png: "PNG",
+      jpeg: "JPEG",
+    },
+    emptyContext: {
+      title: "Choose a workspace",
+      description: "Select a tab to open its controls here.",
+      gallery: "Open gallery",
+    },
+    navigation: {
+      gallery: "Gallery",
+      canvas: "Canvas",
+      grid: "Grid",
+      spacing: "Spacing",
+      image: "Image",
+      export: "Export",
+      main: "Main navigation",
+    },
+    zoom: {
+      fitWidth: "Fit width",
+      fitHeight: "Fit height",
+      fitBoth: "Fit all",
+      fitShortWidth: "Fit W",
+      fitShortHeight: "Fit H",
+      fitShortBoth: "Fit all",
+      fit: "Fit",
+      fitFull: "Fit canvas to view",
+      percent: "{value}%",
+      currentPercent: "Current canvas zoom: {value}%",
+      preset50: "50%",
+      preset75: "75%",
+      preset100: "100%",
+      preset125: "125%",
+      preset150: "150%",
+    },
+    select: {
+      choose: "Select this option",
+      preset: ["Set size and safe area", "Custom"],
+      safeMode: [
+        "Guide only; does not affect layout",
+        "Grid and spacing start at the safe area",
+      ],
+      fit: ["Fills the cell; may crop", "Shows the whole image"],
+      format: ["Lossless with transparency", "Smaller file; quality adjustable"],
+      pattern: ["No texture", "Dots", "Grid", "Diagonal", "Paper", "Uploaded texture"],
+    },
+    units: {
+      px: "px",
+      mm: "mm",
+      dpi: "DPI",
+      rows: "rows",
+      columns: "columns",
+      times: "×",
+      range: "0–1",
+      mmConversion: "≈ {value} mm",
+      rotationValue: "{value}°",
+      zoomValue: "{value}×",
+      rotationInput: "°",
+      zoomInput: "×",
+    },
+    actions: {
+      decrease: "Decrease by {step}",
+      increase: "Increase by {step}",
+      minus: "−",
+      plus: "+",
+      reset: "Reset",
+      restore: "Restore the initial value",
+      selectOption: "Select {label}: {description}",
+    },
+    errors: {
+      load: "Unable to load {name}",
+      export: "Export failed.",
+    },
+  },
+};
+const t = (key, values = {}) => {
+  let value = key
+    .split(".")
+    .reduce((entry, part) => entry?.[part], STRINGS[LANGUAGE]);
+  return String(value ?? "").replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
+};
+function localizeMarkup(root = document) {
+  root.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  root.querySelectorAll("[data-i18n-before]").forEach((el) => {
+    let label = document.createElement("span");
+    label.className = "control-label-text";
+    label.textContent = t(el.dataset.i18nBefore);
+    label.title = label.textContent;
+    el.insertBefore(label, el.firstChild);
+  });
+  root.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+  root.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
+  });
+  root.querySelectorAll("button[data-i18n]").forEach((button) => {
+    if (!button.hasAttribute("title")) button.title = button.textContent;
+    if (!button.hasAttribute("aria-label"))
+      button.setAttribute("aria-label", button.textContent);
+  });
+}
 const uid = () =>
   globalThis.crypto?.randomUUID?.() ||
   `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -30,9 +263,16 @@ const presets = {
     mode: "overlay",
   },
 };
+const zoomPresetButtons = Array.from(
+  document.querySelectorAll("[data-view-zoom]"),
+);
+let renderedViewScale = 1;
+let lastCanvasAspect = "";
 const state = {
   viewZoom: 1,
   viewMode: "both",
+  viewPanX: 0,
+  viewPanY: 0,
   images: [],
   placements: [],
   texture: null,
@@ -150,7 +390,9 @@ function syncMetricUnits() {
     let input = $(el.dataset.mmFor),
       value = Number(input?.value);
     el.textContent = Number.isFinite(value)
-      ? `≈ ${((value / dpi) * 25.4).toFixed(2)} mm`
+      ? t("units.mmConversion", {
+          value: ((value / dpi) * 25.4).toFixed(2),
+        })
       : "";
   });
 }
@@ -192,13 +434,30 @@ function syncMetrics(changed) {
   let g = gcd(w, h);
   $("aspectRatio").value = `${w / g}:${h / g}`;
   syncMetricUnits();
-  $("lockPx").textContent = s.pxLocked ? "🔒 px locked" : "🔓 Lock px";
-  $("lockMm").textContent = s.mmLocked ? "🔒 mm locked" : "🔓 Lock mm";
-  $("lockDpi").textContent = s.dpiLocked ? "🔒 DPI locked" : "🔓 Lock DPI";
+  $("lockPx").textContent = s.pxLocked
+    ? t("canvas.pxLocked")
+    : t("canvas.lockPx");
+  $("lockMm").textContent = s.mmLocked
+    ? t("canvas.mmLocked")
+    : t("canvas.lockMm");
+  $("lockDpi").textContent = s.dpiLocked
+    ? t("canvas.dpiLocked")
+    : t("canvas.lockDpi");
+  ["lockPx", "lockMm", "lockDpi"].forEach((id) => {
+    $(id).title = $(id).textContent;
+    $(id).setAttribute("aria-label", $(id).textContent);
+  });
+  let ratioHelp =
+    s.aspectMode === "height"
+      ? t("canvas.ratioHeightHelp")
+      : t("canvas.ratioWidthHelp");
   $("aspectMode").textContent =
     s.aspectMode === "height"
-      ? "↕ Changing ratio modifies height"
-      : "↔ Changing ratio modifies width";
+      ? t("canvas.ratioHeight")
+      : t("canvas.ratioWidth");
+  $("aspectMode").title = ratioHelp;
+  $("aspectMode").setAttribute("aria-label", ratioHelp);
+  $("aspectModeHelp").textContent = ratioHelp;
   let presetLocked = s.preset !== "custom";
   $("width").disabled = presetLocked || s.pxLocked;
   $("height").disabled = presetLocked || s.pxLocked;
@@ -365,7 +624,7 @@ function addFiles(files) {
     im.onerror = () => {
       state.images = state.images.filter((x) => x !== entry);
       renderGallery();
-      alert(`Unable to load ${file.name}`);
+      alert(t("errors.load", { name: file.name }));
     };
     im.src = src;
     state.images.push(entry);
@@ -400,7 +659,7 @@ function renderGallery() {
   g.innerHTML = "";
   if (!state.images.length) {
     g.innerHTML =
-      '<span class="muted">Upload one or more images, then select them and drag them onto the grid.</span>';
+      `<span class="muted">${t("gallery.empty")}</span>`;
     return;
   }
   state.images.forEach((im, i) => {
@@ -444,8 +703,15 @@ function cellAt(px, py) {
 function render(includeGuides = true) {
   let s = state.settings,
     wrap = $("canvas-wrap"),
-    availableW = Math.max(240, (wrap?.clientWidth || 730) - 30),
-    availableH = Math.max(180, (wrap?.clientHeight || 500) - 30),
+    styles = wrap ? getComputedStyle(wrap) : null,
+    paddingX = styles
+      ? parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight)
+      : 0,
+    paddingY = styles
+      ? parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom)
+      : 0,
+    availableW = Math.max(1, (wrap?.clientWidth || 730) - paddingX),
+    availableH = Math.max(1, (wrap?.clientHeight || 500) - paddingY),
     fitW = availableW / s.w,
     fitH = availableH / s.h,
     fit =
@@ -454,7 +720,41 @@ function render(includeGuides = true) {
         : state.viewMode === "height"
           ? fitH
           : Math.min(fitW, fitH),
-    scale = state.viewMode === "manual" ? state.viewZoom : Math.min(1, fit);
+    scale = state.viewMode === "manual" ? state.viewZoom : Math.min(1, fit),
+    fitBothScale = Math.min(1, fitW, fitH);
+  let aspect = `${s.w} / ${s.h}`;
+  if (aspect !== lastCanvasAspect) {
+    lastCanvasAspect = aspect;
+    document.documentElement.style.setProperty("--canvas-aspect", aspect);
+    requestAnimationFrame(() => render());
+  }
+  renderedViewScale = scale;
+  document.querySelector(".workspace").style.setProperty(
+    "--view-pan-x",
+    `${state.viewPanX}px`,
+  );
+  document.querySelector(".workspace").style.setProperty(
+    "--view-pan-y",
+    `${state.viewPanY}px`,
+  );
+  let zoomed =
+    Math.abs(scale - fitBothScale) > 0.005 ||
+    state.viewPanX !== 0 ||
+    state.viewPanY !== 0;
+  document.querySelector(".workspace").classList.toggle("has-zoom", zoomed);
+  $("fitCanvas").hidden = !zoomed;
+  let zoomPercent = Math.round(scale * 100);
+  $("zoomReadout").textContent = t("zoom.percent", { value: zoomPercent });
+  $("zoomReadout").title = t("zoom.currentPercent", { value: zoomPercent });
+  $("zoomReadout").setAttribute(
+    "aria-label",
+    t("zoom.currentPercent", { value: zoomPercent }),
+  );
+  zoomPresetButtons.forEach((button) => {
+    let active = Math.abs(scale - Number(button.dataset.viewZoom)) < 0.005;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   canvas.width = s.w;
   canvas.height = s.h;
   canvas.style.width = `${s.w * scale}px`;
@@ -503,11 +803,21 @@ function render(includeGuides = true) {
     ctx.restore();
   }
   if (includeGuides && state.drag) drawDrag();
-  $("zoomReadout").textContent = `${s.w} × ${s.h}px · ${s.rows} × ${s.cols}`;
+  $("canvasInfo").textContent = t("canvas.status", {
+    width: s.w,
+    height: s.h,
+    widthMm: ((s.w / (s.dpi || 96)) * 25.4).toFixed(0),
+    heightMm: ((s.h / (s.dpi || 96)) * 25.4).toFixed(0),
+    rows: s.rows,
+    columns: s.cols,
+  });
   let gcd = (a, b) => (b ? gcd(b, a % b) : a),
     g = gcd(s.w, s.h);
-  $("aspectReadout").textContent =
-    `Aspect ratio canvas: ${s.w / g}:${s.h / g} (${(s.w / s.h).toFixed(3)})`;
+  let aspectText = t("canvas.aspectReadout", {
+    ratio: `${s.w / g}:${s.h / g}`,
+    decimal: (s.w / s.h).toFixed(3),
+  });
+  $("canvasAspectDetail").textContent = aspectText;
   syncMetricUnits();
 }
 function drawEmptySlotLabels() {
@@ -676,6 +986,7 @@ function snapPan(p) {
   if (Math.abs(p.panY - y) <= t) p.panY = y;
 }
 const pointers = new Map();
+const viewPointers = new Map();
 let gesture = null;
 function placementRect(p) {
   let l = layout();
@@ -689,8 +1000,8 @@ function placementRect(p) {
 function inRect(q, r) {
   return q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h;
 }
-function gestureInfo() {
-  let a = [...pointers.values()];
+function gestureInfo(points = pointers) {
+  let a = [...points.values()];
   let dx = a[1].x - a[0].x,
     dy = a[1].y - a[0].y;
   return {
@@ -703,6 +1014,7 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
   let q = pointerPos(e);
   pointers.set(e.pointerId, q);
+  viewPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   let p = [...state.placements]
     .reverse()
     .find((placement) => inRect(q, placementRect(placement)));
@@ -711,6 +1023,32 @@ canvas.onpointerdown = (e) => {
     state.selectedImage = p.imageId;
     renderGallery();
     renderInspector();
+  }
+  if (pointers.size === 2 && !p) {
+    let base = gesture?.p ? gestureInfo(pointers) : gestureInfo(viewPointers);
+    state.drag = null;
+    if (gesture?.p) {
+      let target = gesture.p;
+      gesture.base = base;
+      gesture.start = {
+        zoom: target.zoom,
+        rotation: target.rotation,
+        panX: target.panX,
+        panY: target.panY,
+      };
+    } else {
+      gesture = {
+        view: true,
+        base,
+        start: {
+          zoom: renderedViewScale,
+          panX: state.viewPanX,
+          panY: state.viewPanY,
+        },
+      };
+    }
+    render();
+    return;
   }
   if (p) {
     if (e.pointerType === "mouse" && pointers.size === 1) {
@@ -727,12 +1065,15 @@ canvas.onpointerdown = (e) => {
       };
     } else if (pointers.size === 1) gesture = { p, base: gestureInfo() };
     else if (pointers.size === 2) {
-      gesture.base = gestureInfo();
-      gesture.start = {
-        zoom: p.zoom,
-        rotation: p.rotation,
-        panX: p.panX,
-        panY: p.panY,
+      gesture = {
+        p,
+        base: gestureInfo(),
+        start: {
+          zoom: p.zoom,
+          rotation: p.rotation,
+          panX: p.panX,
+          panY: p.panY,
+        },
       };
       state.drag = null;
     }
@@ -752,6 +1093,37 @@ canvas.onpointerdown = (e) => {
 canvas.onpointermove = (e) => {
   let q = pointerPos(e);
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, q);
+  if (viewPointers.has(e.pointerId))
+    viewPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (gesture?.view && pointers.size >= 2) {
+    let now = gestureInfo(viewPointers),
+      base = gesture.base,
+      start = gesture.start,
+      nextZoom = Math.max(
+        0.1,
+        Math.min(4, (start.zoom * now.distance) / base.distance),
+      ),
+      wrap = $("canvas-wrap"),
+      style = getComputedStyle(wrap),
+      availableW =
+        wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      availableH =
+        wrap.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+      maxPanX = Math.max(0, (state.settings.w * nextZoom - availableW) / 2),
+      maxPanY = Math.max(0, (state.settings.h * nextZoom - availableH) / 2);
+    state.viewMode = "manual";
+    state.viewZoom = nextZoom;
+    state.viewPanX = Math.max(
+      -maxPanX,
+      Math.min(maxPanX, start.panX + now.mid.x - base.mid.x),
+    );
+    state.viewPanY = Math.max(
+      -maxPanY,
+      Math.min(maxPanY, start.panY + now.mid.y - base.mid.y),
+    );
+    render();
+    return;
+  }
   if (gesture?.mouse && pointers.size === 1) {
     let p = gesture.p,
       q0 = gesture.startPoint,
@@ -795,10 +1167,13 @@ canvas.onpointermove = (e) => {
 };
 canvas.onpointerup = (e) => {
   pointers.delete(e.pointerId);
-  if (pointers.size < 2 && gesture && gesture.start) {
+  viewPointers.delete(e.pointerId);
+  if (pointers.size < 2 && gesture) {
     gesture = null;
-    render();
-    return;
+    if (!state.drag) {
+      render();
+      return;
+    }
   }
   if (!state.drag) return;
   let d = state.drag;
@@ -861,6 +1236,8 @@ document.querySelectorAll("[data-view-zoom]").forEach(
     (b.onclick = () => {
       state.viewMode = "manual";
       state.viewZoom = Number(b.dataset.viewZoom);
+      state.viewPanX = 0;
+      state.viewPanY = 0;
       render();
     }),
 );
@@ -869,9 +1246,18 @@ document.querySelectorAll("[data-view-fit]").forEach(
     (b.onclick = () => {
       state.viewMode = b.dataset.viewFit;
       state.viewZoom = 1;
+      state.viewPanX = 0;
+      state.viewPanY = 0;
       render();
     }),
 );
+$("fitCanvas").onclick = () => {
+  state.viewMode = "both";
+  state.viewZoom = 1;
+  state.viewPanX = 0;
+  state.viewPanY = 0;
+  render();
+};
 const menuElements = {
   gallery: $("menu-gallery"),
   canvas: $("canvasMenu"),
@@ -892,6 +1278,7 @@ function hideMenus() {
   document
     .querySelectorAll(".panel")
     .forEach((p) => p.classList.remove("mobile-open"));
+  $("emptyContext").hidden = false;
   document.querySelectorAll("[data-menu]").forEach((b) => {
     b.classList.remove("active");
     b.setAttribute("aria-pressed", "false");
@@ -903,19 +1290,13 @@ function showMenu(menu) {
   hideMenus();
   if (alreadyOpen) return;
   if (target) {
+    $("emptyContext").hidden = true;
     target.classList.remove("menu-hidden");
     target.classList.add("menu-visible");
   }
   let button = document.querySelector(`[data-menu="${menu}"]`);
   button?.classList.add("active");
   button?.setAttribute("aria-pressed", "true");
-  if (menu === "canvas") {
-    document.querySelector(".settings-panel").classList.add("mobile-open");
-  } else if (menu === "image") {
-    document.querySelector(".inspector").classList.add("mobile-open");
-  } else if (menu !== "gallery") {
-    document.querySelector(".settings-panel").classList.add("mobile-open");
-  }
   if (target && window.innerWidth > 700)
     target.scrollIntoView({ behavior: "smooth", block: "nearest" });
   requestAnimationFrame(() => render());
@@ -924,7 +1305,27 @@ document.querySelectorAll("[data-menu]").forEach((button) => {
   button.setAttribute("aria-pressed", "false");
   button.onclick = () => showMenu(button.dataset.menu);
 });
+$("emptyGalleryButton").onclick = () => showMenu("gallery");
 window.addEventListener("resize", () => render());
+function updateKeyboardVisibility() {
+  let viewport = window.visualViewport,
+    focused = document.activeElement?.matches("input, select, textarea"),
+    keyboardOpen =
+      focused &&
+      viewport &&
+      viewport.height < (window.screen?.availHeight || window.innerHeight) * 0.72;
+  document.body.classList.toggle("keyboard-open", Boolean(keyboardOpen));
+}
+window.visualViewport?.addEventListener("resize", updateKeyboardVisibility);
+document.addEventListener("focusin", (event) => {
+  updateKeyboardVisibility();
+  if (window.matchMedia("(max-width: 1099px)").matches) {
+    requestAnimationFrame(() =>
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest" }),
+    );
+  }
+});
+document.addEventListener("focusout", updateKeyboardVisibility);
 function selected() {
   return state.placements.find((p) => p.id === state.selectedPlacement);
 }
@@ -933,18 +1334,35 @@ function renderInspector() {
     body = $("inspectorBody");
   $("emptyInspector").hidden = !!p;
   body.hidden = !p;
-  if (!p) return;
+  if (!p) {
+    $("selectedName").hidden = true;
+    $("selectedThumbnail").hidden = true;
+    $("selectedThumbnail").removeAttribute("src");
+    return;
+  }
   let im = state.images.find((x) => x.id === p.imageId);
   $("selectedName").textContent = im?.name || "";
+  $("selectedName").hidden = !im;
+  $("selectedThumbnail").hidden = !im;
+  if (im) $("selectedThumbnail").src = im.el.src;
+  $("selectedName").title = im?.name || "";
+  $("selectedName").setAttribute(
+    "aria-label",
+    t("image.selectedFile", { name: im?.name || "" }),
+  );
   $("rowSpan").max = Math.max(1, state.settings.rows - p.row);
   $("colSpan").max = Math.max(1, state.settings.cols - p.col);
   $("rowSpan").value = p.rowSpan;
   $("colSpan").value = p.colSpan;
   $("fit").value = p.fit;
   $("rotation").value = p.rotation;
-  $("rotationOut").value = p.rotation + "°";
+  $("rotationOut").value = t("units.rotationValue", {
+    value: p.rotation,
+  });
+  $("rotationValue").value = p.rotation;
   $("imageZoom").value = p.zoom;
-  $("imageZoomOut").value = p.zoom + "×";
+  $("imageZoomOut").value = t("units.zoomValue", { value: p.zoom });
+  $("imageZoomValue").value = p.zoom;
   $("panX").value = p.panX;
   $("panY").value = p.panY;
 }
@@ -954,7 +1372,9 @@ function inspectorEvents() {
     ["colSpan", "colSpan"],
     ["fit", "fit"],
     ["rotation", "rotation"],
+    ["rotationValue", "rotation"],
     ["imageZoom", "zoom"],
+    ["imageZoomValue", "zoom"],
     ["panX", "panX"],
     ["panY", "panY"],
   ].forEach(
@@ -963,6 +1383,8 @@ function inspectorEvents() {
         let p = selected();
         if (!p) return;
         let nextValue = key === "fit" ? $(id).value : Number($(id).value);
+        if (key === "rotation") nextValue = Math.max(-360, Math.min(360, nextValue));
+        if (key === "zoom") nextValue = Math.max(0.1, Math.min(4, nextValue));
         if (key === "rowSpan" || key === "colSpan") {
           let maximum =
             key === "rowSpan"
@@ -1024,10 +1446,15 @@ function inspectorEvents() {
   };
 }
 function presetDescription(value) {
-  if (value === "custom") return "Set all parameters manually";
+  if (value === "custom") return t("canvas.customDescription");
   let p = presets[value];
   if (!p) return "";
-  return `${p.w}×${p.h}px · ${p.dpi} DPI · safe ${p.t}/${p.l}/${p.b}/${p.r}px · outer padding ${p.outer}px · image padding ${p.pad}px`;
+  return t("canvas.presetSummary", {
+    width: p.w,
+    height: p.h,
+    widthMm: ((p.w / p.dpi) * 25.4).toFixed(0),
+    heightMm: ((p.h / p.dpi) * 25.4).toFixed(0),
+  });
 }
 function refreshChoiceGroups() {
   document.querySelectorAll(".choice-group").forEach((g) => {
@@ -1076,29 +1503,7 @@ function setPresetLock(locked) {
   $("canvasMenu").classList.toggle("preset-locked", locked);
 }
 function enhanceSelects() {
-  let descriptions = {
-    preset: ["Set canvas size and safe area", "Custom"],
-    safeMode: [
-      "The guide remains visible without affecting the layout",
-      "Padding and grid start from the safe area",
-    ],
-    fit: [
-      "Fills the cell, cropping if needed",
-      "Shows the entire image, leaving empty space if needed",
-    ],
-    format: [
-      "Transparency and lossless quality",
-      "Smaller file, configurable quality",
-    ],
-    pattern: [
-      "No texture",
-      "Dots",
-      "Grid",
-      "Diagonal",
-      "Paper",
-      "Uploaded texture",
-    ],
-  };
+  let descriptions = STRINGS[LANGUAGE].select;
   document.querySelectorAll("select").forEach((s) => {
     let g = document.createElement("div");
     g.className = "choice-group";
@@ -1107,7 +1512,16 @@ function enhanceSelects() {
       let b = document.createElement("button");
       b.type = "button";
       b.dataset.value = o.value;
-      b.innerHTML = `<strong>${o.textContent}</strong><small>${s.id === "preset" ? presetDescription(o.value) : descriptions[s.id]?.[i] || "Seleziona questa opzione"}</small>`;
+      let description =
+        s.id === "preset"
+          ? presetDescription(o.value)
+          : descriptions[s.id]?.[i] || t("select.choose");
+      b.innerHTML = `<strong>${o.textContent}</strong><small>${description}</small>`;
+      b.title = t("actions.selectOption", {
+        label: o.textContent,
+        description,
+      });
+      b.setAttribute("aria-label", b.title);
       if (s.id === "pattern" && o.value !== "none")
         b.classList.add("pattern-choice", `pattern-${o.value}`);
       b.onclick = () => {
@@ -1145,32 +1559,36 @@ function enhanceNumbers() {
     quality: [0.05],
     rowSpan: [1],
     colSpan: [1],
+    rotationValue: [1, 5, 15],
+    imageZoomValue: [0.05, 0.1, 0.5],
     panX: [5, 10, 50],
     panY: [5, 10, 50],
   };
   let units = {
-    width: "px",
-    height: "px",
-    widthMm: "mm",
-    heightMm: "mm",
-    dpi: "DPI",
-    safeTop: "px",
-    safeLeft: "px",
-    safeBottom: "px",
-    safeRight: "px",
-    rows: "righe",
-    columns: "colonne",
-    outerPadding: "px",
-    imagePadding: "px",
-    patternScale: "×",
-    patternOpacity: "0–1",
-    patternX: "px",
-    patternY: "px",
-    quality: "0–1",
-    rowSpan: "righe",
-    colSpan: "colonne",
-    panX: "px",
-    panY: "px",
+    width: t("units.px"),
+    height: t("units.px"),
+    widthMm: t("units.mm"),
+    heightMm: t("units.mm"),
+    dpi: t("units.dpi"),
+    safeTop: t("units.px"),
+    safeLeft: t("units.px"),
+    safeBottom: t("units.px"),
+    safeRight: t("units.px"),
+    rows: t("units.rows"),
+    columns: t("units.columns"),
+    outerPadding: t("units.px"),
+    imagePadding: t("units.px"),
+    patternScale: t("units.times"),
+    patternOpacity: t("units.range"),
+    patternX: t("units.px"),
+    patternY: t("units.px"),
+    quality: t("units.range"),
+    rowSpan: t("units.rows"),
+    colSpan: t("units.columns"),
+    rotationValue: t("units.rotationInput"),
+    imageZoomValue: t("units.zoomInput"),
+    panX: t("units.px"),
+    panY: t("units.px"),
   };
   let defaults = {
     width: 1434,
@@ -1193,6 +1611,8 @@ function enhanceNumbers() {
     quality: 0.92,
     rowSpan: 1,
     colSpan: 1,
+    rotationValue: 0,
+    imageZoomValue: 1,
     panX: 0,
     panY: 0,
   };
@@ -1202,6 +1622,12 @@ function enhanceNumbers() {
     input.parentNode.insertBefore(box, input);
     let line = document.createElement("span");
     line.className = "number-line";
+    line.dataset.numberField = input.id;
+    input.inputMode = ["rows", "columns", "rowSpan", "colSpan"].includes(
+      input.id,
+    )
+      ? "numeric"
+      : "decimal";
     line.append(input);
     let unit = document.createElement("small");
     unit.className = "input-unit";
@@ -1220,8 +1646,11 @@ function enhanceNumbers() {
       for (let sign of [-1, 1]) {
         let b = document.createElement("button");
         b.type = "button";
-        b.textContent = `${sign < 0 ? "−" : "+"}${step}`;
-        b.title = `${sign < 0 ? "Decrease" : "Increase"} by ${step}`;
+        b.textContent = `${t(sign < 0 ? "actions.minus" : "actions.plus")}${step}`;
+        b.title = t(sign < 0 ? "actions.decrease" : "actions.increase", {
+          step,
+        });
+        b.setAttribute("aria-label", b.title);
         b.onclick = () => {
           input.value = Number(input.value || 0) + sign * step;
           input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1231,8 +1660,9 @@ function enhanceNumbers() {
     });
     let reset = document.createElement("button");
     reset.type = "button";
-    reset.textContent = "Reset";
-    reset.title = "Restore the initial value";
+    reset.textContent = t("actions.reset");
+    reset.title = t("actions.restore");
+    reset.setAttribute("aria-label", reset.title);
     reset.onclick = () => {
       input.value = defaults[input.id] ?? 0;
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1279,7 +1709,7 @@ $("download").onclick = () => {
     (b) => {
       render();
       if (!b) {
-        alert("Export failed.");
+        alert(t("errors.export"));
         return;
       }
       let url = URL.createObjectURL(b),
@@ -1299,6 +1729,11 @@ $("clear").onclick = () => {
   renderInspector();
   render();
 };
+$("resetApp").onclick = () => {
+  if (window.confirm(t("export.resetAppConfirm")))
+    window.location.replace(window.location.pathname);
+};
+localizeMarkup();
 enhanceSelects();
 enhanceNumbers();
 quickControls();
@@ -1311,4 +1746,5 @@ syncMetrics();
 inspectorEvents();
 renderGallery();
 renderInspector();
+showMenu("canvas");
 render();

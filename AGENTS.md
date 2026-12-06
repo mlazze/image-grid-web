@@ -20,38 +20,31 @@ L’app non usa framework o dipendenze runtime. La scelta corrente è mantenere 
 
 ## Layout e navigazione
 
-La toolbar footer a tutta larghezza, sotto l’area principale e non sovrapposta ai contenuti, contiene sei menu rappresentati da icone SVG con `aria-label` e tooltip:
+L’interfaccia è mobile-first, supporta viewport da 360 px in su e usa `100dvh`, `viewport-fit=cover`, `interactive-widget=resizes-content` e le safe-area inset. Il body non scorre orizzontalmente.
+
+La pagina ha tre zone: canvas in alto, un’unica area contestuale scrollabile sotto il canvas e tab bar in basso. Il canvas mantiene la stessa posizione e misura quando cambia tab; la sua area segue il rapporto del canvas e non supera `38dvh`. Il pannello usa scroll autonomo, `overscroll-behavior: contain` e scroll-padding per mantenere visibili i controlli con la tastiera virtuale aperta. La tab bar può nascondersi durante l’uso della tastiera.
+
+Su desktop da 1100 px, l’area contestuale diventa una sidebar unica di circa 320 px; il canvas resta nella stessa area. I pannelli sono sezioni HTML normali, senza `<details>`/`<summary>`.
+
+La tab bar contiene sei voci con icona, etichetta inglese e nome accessibile:
 
 1. Gallery
 2. Canvas
-3. Griglia
-4. Pattern
-5. Immagine
+3. Grid
+4. Spacing
+5. Image
 6. Export
 
-I menu sono toggle:
+Un solo pannello è visibile alla volta. Il primo click apre la sezione, il secondo la chiude; il tab attivo è evidenziato. La selezione di un’immagine sulla griglia aggiorna la selezione ma non cambia automaticamente tab.
 
-- primo click: mostra il menu selezionato;
-- secondo click: lo nasconde;
-- al massimo un menu è visibile alla volta;
-- il menu attivo è evidenziato nella toolbar.
+Su mobile il foglio resta intero in modalità Fit all all’avvio; il pinch a due dita regola zoom e pan. Il chip Fit appare quando scala o posizione si discostano dal fit. La riga zoom e la riga info (px, mm e griglia) sono sotto il foglio, mai sovrapposte all’immagine. Su desktop i preset percentuali sono mostrati su un’unica riga. La scala visuale non modifica la risoluzione di export.
 
-I menu sono sezioni HTML normali, senza elementi `<details>`/`<summary>`. Sono mostrati/nascosti esclusivamente dalla toolbar. Un solo menu può essere visibile alla volta; cliccando di nuovo l’icona attiva, tutti i menu si chiudono. La selezione di un’immagine sulla griglia aggiorna la selezione ma non apre automaticamente il menu Immagine.
-
-Su mobile:
-
-- il canvas resta nell’area principale;
-- il menu selezionato appare nell’area principale senza sovrapporsi al canvas, che si ridimensiona nello spazio residuo;
-- la toolbar resta sempre accessibile nel footer sotto l’area principale;
-- sidebar e pannelli hanno scroll autonomo;
-- il canvas non deve essere deformato o stirato.
-
-Il menu Preset appartiene al menu Canvas e viene mostrato insieme a dimensioni e safe area.
+Il pannello Canvas contiene preset, dimensioni e safe area.
 
 ## Gallery e immagini
 
 - L’utente può caricare una o più immagini locali.
-- Il pulsante `+ Aggiungi immagini` è dentro il menu Gallery.
+- Il pulsante `+ Add images` è dentro il menu Gallery.
 - Il listener `change` del file input deve restare collegato al nodo attivo: non ricreare i discendenti del menu dopo aver registrato listener, perché la clonazione DOM non trasferisce i listener.
 - Le thumbnail vengono mostrate nella gallery e possono essere selezionate.
 - Il caricamento non deve rimuovere il pulsante di upload.
@@ -83,7 +76,7 @@ Default:
 - canvas bianco;
 - export PNG.
 
-Il canvas viene renderizzato con Canvas 2D. Il canvas di export mantiene sempre la risoluzione reale; lo zoom visuale non cambia l’output.
+Il canvas viene renderizzato con Canvas 2D. Il canvas di export mantiene sempre la risoluzione reale; lo zoom visuale non cambia l’output. Su desktop viene evidenziato il preset percentuale più vicino alla scala effettiva; su mobile la percentuale corrente è nella riga zoom sotto il foglio.
 
 La griglia deve mantenere il rapporto d’aspetto e mostrare i gap tra celle. Gli slot liberi mostrano un numero progressivo (1, 2, 3, …) come guida visiva; le numerazioni non vengono incluse nell’export.
 
@@ -150,7 +143,7 @@ Quando è selezionato un preset, i controlli del canvas/safe area/pattern vengon
 - immagine selezionata;
 - export.
 
-`Personalizzato` riabilita i controlli e mostra il menu Canvas.
+`Custom` riabilita i controlli e mostra il menu Canvas.
 
 Le descrizioni delle opzioni preset devono sempre essere generate dai valori reali del preset, non da testo duplicato manualmente.
 
@@ -298,16 +291,21 @@ L’export usa la risoluzione reale del canvas e non include:
 - maniglie o controlli UI;
 - selezione dell’immagine.
 
+Il comando `Start over` richiede conferma e ricarica il pathname corrente senza query string né hash, ripristinando lo stato iniziale dell’app e rimuovendo la composizione e i file locali dalla memoria.
+
 ## Regole UI
 
-- I controlli principali devono essere leggibili e touch-friendly, usando font di sistema e un carattere monospace solo per i valori tecnici, con font/spazi ridotti ma non inferiori a circa 14 px per i testi dei controlli.
-- Gli input number hanno pulsanti di incremento/decremento contestuali e Reset; i pulsanti rapidi appaiono come overlay senza spostare il layout. I campi Pan X/Y usano i pulsanti contestuali in overlay, come gli altri campi numerici.
-- Le unità (`px`, `mm`, `DPI`, ecc.) devono essere visibili.
-- Gli input affiancati devono restare allineati anche quando uno dei campi mostra un testo di aiuto.
-- I quick control `±` sono volutamente compatti e secondari rispetto agli input.
-- Le scelte con poche opzioni usano liste di opzioni leggibili, non card strette con testo troncato; lo stile usa superfici leggere, bordi sottili e ombre discrete invece di un aspetto da form Bootstrap.
-- Lo stato selezionato viene indicato dal colore/bordo; non aggiungere check decorativi alle opzioni radio.
-- Le icone della toolbar devono avere tooltip e `aria-label`.
+- UI language: English. Format names, units, and standard technical terms (for example PNG, JPEG, px, mm, and DPI) remain unchanged.
+- Keep all user-facing copy in the `STRINGS.en` dictionary in `dist/app.js`; markup references translation keys and visible text is applied during startup.
+- L’interfaccia usa un solo font UI di sistema. Il monospace è riservato ai valori numerici e usa `font-variant-numeric: tabular-nums`; etichette, unità e testi di supporto usano il font UI.
+- La palette usa un solo accento indaco/blu, neutri e rosso esclusivamente per errori o azioni distruttive. Colori, raggi, ombre, spaziature, tipografia e durate sono definiti come token CSS; il tema scuro riusa gli stessi token con valori adattati a `prefers-color-scheme`.
+- I controlli principali sono touch-friendly (target minimo 32 px, preferibilmente 36–40 px), con contrasto WCAG AA e un focus ring visibile di almeno 2 px. Hover, active e disabled hanno stati distinguibili e le animazioni rispettano `prefers-reduced-motion`.
+- Gli input number hanno pulsanti contestuali di incremento/decremento e Ripristina; i pulsanti rapidi restano secondari. I campi Pan X/Y usano i pulsanti contestuali in overlay, come gli altri campi numerici.
+- Le unità (`px`, `mm`, `DPI`, ecc.) devono essere visibili. Il testo di conversione è testo di supporto leggibile, non monospace.
+- Gli input affiancati restano allineati anche quando uno dei campi mostra un testo di aiuto.
+- Le scelte con poche opzioni usano liste leggibili, non card strette con testo troncato; superfici leggere, bordi discreti e ombre contenute mantengono la gerarchia visiva.
+- Lo stato selezionato è indicato da colore e bordo; evitare decorazioni ridondanti.
+- Le icone interattive hanno tooltip e `aria-label` descrittivi.
 - I menu devono poter essere usati senza scroll globale del body.
 
 ## Manutenzione

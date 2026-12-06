@@ -2,52 +2,52 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Image Grid Composer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title data-i18n="appTitle"></title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <section class="gallery-section menu-block" id="menu-gallery">
-      <div class="menu-title">Gallery</div>
-      <label class="upload gallery-upload"
-        >+ Add images
-        <input id="files" type="file" accept="image/*" multiple
-      /></label>
-      <section class="gallery" id="gallery">
-        <span class="muted"
-          >Upload one or more images, then select them and drag them onto the
-          grid.</span
-        >
-      </section>
-    </section>
     <main>
+      <section class="gallery-section menu-block" id="menu-gallery">
+        <div class="menu-title" data-i18n="gallery.title"></div>
+        <label class="upload gallery-upload" data-i18n-before="gallery.addImages">
+          <input id="files" type="file" accept="image/*" multiple />
+        </label>
+        <section class="gallery" id="gallery">
+          <span class="muted" data-i18n="gallery.empty"></span>
+        </section>
+      </section>
       <aside class="panel settings-panel">
         <section
           class="menu-section preset-menu-section menu-block"
           id="canvasMenu"
         >
-          <div class="menu-title">Dimensioni canvas</div>
+          <div class="menu-title" data-i18n="canvas.dimensions"></div>
+          <p id="canvasAspectDetail" class="field-help"></p>
           <div class="menu-section-content">
-            <label class="preset-selector"
-              >Preset
+            <label class="preset-selector" data-i18n-before="canvas.preset"
+              >
               <select id="preset">
-                <option value="custom">Custom</option>
-                <option value="instax-safe">Instax Wide (safe edge)</option>
-                <option value="instax-edge">Instax Wide (up to edge)</option>
+                <option value="custom" data-i18n="canvas.custom"></option>
+                <option value="instax-safe" data-i18n="canvas.presetSafe"></option>
+                <option value="instax-edge" data-i18n="canvas.presetEdge"></option>
               </select></label
             >
             <div class="two">
               <label
-                >Width px
+                data-i18n-before="canvas.widthPx"
+                >
                 <input id="width" type="number" min="1" value="1434" /></label
               ><label
-                >Height px
+                data-i18n-before="canvas.heightPx"
+                >
                 <input id="height" type="number" min="1" value="902"
               /></label>
             </div>
             <div class="two">
               <label
-                >Width mm
+                data-i18n-before="canvas.widthMm"
+                >
                 <input
                   id="widthMm"
                   type="number"
@@ -55,7 +55,8 @@
                   step="0.01"
                   value="379.39" /></label
               ><label
-                >Height mm
+                data-i18n-before="canvas.heightMm"
+                >
                 <input
                   id="heightMm"
                   type="number"
@@ -64,64 +65,68 @@
                   value="238.65"
               /></label>
             </div>
-            <button type="button" class="lock-button" id="lockPx">
-              🔓 Lock px</button
-            ><button type="button" class="lock-button" id="lockMm">
-              🔓 Lock mm</button
+            <button type="button" class="lock-button" id="lockPx" data-i18n="canvas.lockPx"></button
+            ><button type="button" class="lock-button" id="lockMm" data-i18n="canvas.lockMm"></button
             ><label
-              >DPI
+              data-i18n-before="canvas.dpi"
+              >
               <input
                 id="dpi"
                 type="number"
                 min="1"
                 step="1"
                 value="96" /></label
-            ><button type="button" class="lock-button" id="lockDpi">
-              🔓 Lock DPI</button
+            ><button type="button" class="lock-button" id="lockDpi" data-i18n="canvas.lockDpi"></button
             ><label
-              >Aspect ratio
+              data-i18n-before="canvas.aspectRatio"
+              >
               <input
                 id="aspectRatio"
                 type="text"
                 value="1434:902"
                 inputmode="decimal" /></label
-            ><button type="button" class="lock-button" id="aspectMode">
-              ↕ Changing ratio modifies height
-            </button>
-            <h3>Safe area</h3>
+            ><button type="button" class="lock-button" id="aspectMode" data-i18n="canvas.ratioHeight"></button>
+            <small id="aspectModeHelp" class="field-help"></small>
+            <h3 data-i18n="canvas.safeArea"></h3>
             <div class="two">
               <label
-                >Top
+                data-i18n-before="canvas.top"
+                >
                 <input id="safeTop" type="number" min="0" value="51" /></label
               ><label
-                >Left
+                data-i18n-before="canvas.left"
+                >
                 <input id="safeLeft" type="number" min="0" value="81" /></label
               ><label
-                >Bottom
+                data-i18n-before="canvas.bottom"
+                >
                 <input
                   id="safeBottom"
                   type="number"
                   min="0"
                   value="50" /></label
               ><label
-                >Right <input id="safeRight" type="number" min="0" value="81"
+                data-i18n-before="canvas.right"
+                ><input id="safeRight" type="number" min="0" value="81"
               /></label>
             </div>
             <label
-              >Safe area usage
+              data-i18n-before="canvas.safeUsage"
+              >
               <select id="safeMode">
-                <option value="overlay">Overlay only</option>
-                <option value="layout">Respect in layout</option>
+                <option value="overlay" data-i18n="canvas.overlay"></option>
+                <option value="layout" data-i18n="canvas.layout"></option>
               </select></label
             >
           </div>
         </section>
         <section class="menu-section menu-block" id="gridMenu">
-          <div class="menu-title">Grid and padding</div>
+          <div class="menu-title" data-i18n="grid.title"></div>
           <div class="menu-section-content">
             <div class="two">
               <label
-                >Rows
+                data-i18n-before="grid.rows"
+                >
                 <input
                   id="rows"
                   type="number"
@@ -129,62 +134,69 @@
                   max="20"
                   value="1" /></label
               ><label
-                >Columns
+                data-i18n-before="grid.columns"
+                >
                 <input id="columns" type="number" min="1" max="20" value="2"
               /></label>
             </div>
             <div class="two">
               <label
-                >Outer padding
+                data-i18n-before="grid.outerSpacing"
+                >
                 <input
                   id="outerPadding"
                   type="number"
                   min="0"
                   value="0" /></label
-              ><label
-                >Image padding<br /><small class="field-help"
-                  >only between grid elements</small
-                ><input id="imagePadding" type="number" min="0" value="0"
+              ><label>
+                <span data-i18n="grid.imageSpacing"></span>
+                <small class="field-help" data-i18n="grid.imageSpacingHelp"></small>
+                <input id="imagePadding" type="number" min="0" value="0"
               /></label>
             </div>
             <label
-              >Background color <input id="bgColor" type="color" value="#ffffff"
+              data-i18n-before="grid.background"
+              ><input id="bgColor" type="color" value="#ffffff"
             /></label>
           </div>
         </section>
         <section class="menu-section menu-block" id="patternMenu">
-          <div class="menu-title">Pattern</div>
+          <div class="menu-title" data-i18n="pattern.title"></div>
           <div class="menu-section-content">
             <label
-              >Texture
+              data-i18n-before="pattern.texture"
+              >
               <select id="pattern">
-                <option value="none">None</option>
-                <option value="dots">Dots</option>
-                <option value="grid">Grid</option>
-                <option value="diagonal">Diagonal</option>
-                <option value="paper">Paper</option>
-                <option value="custom">Personalizzata</option>
+                <option value="none" data-i18n="pattern.none"></option>
+                <option value="dots" data-i18n="pattern.dots"></option>
+                <option value="grid" data-i18n="pattern.grid"></option>
+                <option value="diagonal" data-i18n="pattern.diagonal"></option>
+                <option value="paper" data-i18n="pattern.paper"></option>
+                <option value="custom" data-i18n="pattern.custom"></option>
               </select></label
             ><label
-              >Upload texture
+              data-i18n-before="pattern.upload"
+              >
               <input id="textureFile" type="file" accept="image/*,.svg"
             /></label>
             <div class="two">
               <label
-                >Fondo texture
+                data-i18n-before="pattern.background"
+                >
                 <input id="textureBg" type="color" value="#f5f1e8" /></label
               ><label
-                >Pattern color
+                data-i18n-before="pattern.color"
+                >
                 <input id="textureFg" type="color" value="#b8b0a0"
               /></label>
             </div>
             <label class="checkbox-label"
-              ><input id="textureTransparent" type="checkbox" /> Sfondo texture
-              trasparente</label
+              ><input id="textureTransparent" type="checkbox" /> <span data-i18n="pattern.transparent"></span></label
             >
             <div class="two">
               <label
-                >Zoom texture
+                data-i18n-before="pattern.zoom"
+                >
                 <input
                   id="patternScale"
                   type="number"
@@ -192,7 +204,8 @@
                   step="0.1"
                   value="1" /></label
               ><label
-                >Opacity
+                data-i18n-before="pattern.opacity"
+                >
                 <input
                   id="patternOpacity"
                   type="number"
@@ -201,25 +214,29 @@
                   step="0.05"
                   value="1" /></label
               ><label
-                >Position X <input id="patternX" type="number" value="0" /></label
+                data-i18n-before="pattern.positionX"
+                ><input id="patternX" type="number" value="0" /></label
               ><label
-                >Position Y <input id="patternY" type="number" value="0"
+                data-i18n-before="pattern.positionY"
+                ><input id="patternY" type="number" value="0"
               /></label>
             </div>
           </div>
         </section>
         <section class="menu-section menu-block" id="menu-export">
-          <div class="menu-title">Export</div>
+          <div class="menu-title" data-i18n="export.title"></div>
           <div class="menu-section-content">
             <div class="two">
               <label
-                >Format
+                data-i18n-before="export.format"
+                >
                 <select id="format">
-                  <option value="png">PNG</option>
-                  <option value="jpeg">JPEG</option>
+                  <option value="png" data-i18n="export.png"></option>
+                  <option value="jpeg" data-i18n="export.jpeg"></option>
                 </select></label
               ><label
-                >Quality
+                data-i18n-before="export.quality"
+                >
                 <input
                   id="quality"
                   type="number"
@@ -229,67 +246,80 @@
                   value="0.92"
               /></label>
             </div>
-            <button id="download">Download</button
-            ><button id="clear" class="secondary">Clear composition</button>
+            <button id="download" data-i18n="export.download"></button
+            ><button id="clear" class="secondary" data-i18n="export.clear" data-i18n-title="export.clearFull" data-i18n-aria-label="export.clearFull"></button>
+            <div class="buttons destructive-actions">
+              <button id="resetApp" class="danger" data-i18n="export.resetApp" data-i18n-title="export.resetAppHelp" data-i18n-aria-label="export.resetAppHelp"></button>
+            </div>
           </div>
         </section>
       </aside>
       <section class="workspace">
-        <div class="canvas-wrap" id="canvas-wrap">
-          <canvas id="canvas"></canvas>
-        </div>
-        <div class="canvas-zoom">
-          <div class="zoom-presets">
-            <button type="button" data-view-zoom="0.5">50%</button
-            ><button type="button" data-view-zoom="0.75">75%</button
-            ><button type="button" data-view-zoom="1">100%</button
-            ><button type="button" data-view-zoom="1.25">125%</button
-            ><button type="button" data-view-zoom="1.5">150%</button>
-          </div>
-          <div class="fit-presets">
-            <button type="button" data-view-fit="width">Fit width</button
-            ><button type="button" data-view-fit="height">Fit height</button
-            ><button type="button" data-view-fit="both">Fit both</button>
+        <div class="canvas-stage" id="canvas-stage">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="canvas"></canvas>
           </div>
         </div>
-        <div class="zoom-readout" id="zoomReadout"></div>
-        <div class="aspect-readout" id="aspectReadout"></div>
+        <div class="canvas-zoom-row">
+          <div class="canvas-zoom">
+            <div class="zoom-presets">
+            <button type="button" data-view-zoom="0.5" data-i18n="zoom.preset50"></button
+            ><button type="button" data-view-zoom="0.75" data-i18n="zoom.preset75"></button
+            ><button type="button" data-view-zoom="1" data-i18n="zoom.preset100"></button
+            ><button type="button" data-view-zoom="1.25" data-i18n="zoom.preset125"></button
+            ><button type="button" data-view-zoom="1.5" data-i18n="zoom.preset150"></button>
+            </div>
+            <div class="fit-presets">
+              <button type="button" data-view-fit="width" data-i18n="zoom.fitShortWidth" data-i18n-title="zoom.fitWidth" data-i18n-aria-label="zoom.fitWidth"></button
+              ><button type="button" data-view-fit="height" data-i18n="zoom.fitShortHeight" data-i18n-title="zoom.fitHeight" data-i18n-aria-label="zoom.fitHeight"></button
+              ><button type="button" data-view-fit="both" data-i18n="zoom.fitShortBoth" data-i18n-title="zoom.fitBoth" data-i18n-aria-label="zoom.fitBoth"></button>
+            </div>
+            <button id="fitCanvas" type="button" data-i18n="zoom.fit" data-i18n-title="zoom.fitFull" data-i18n-aria-label="zoom.fitFull"></button>
+          </div>
+          <output class="zoom-readout" id="zoomReadout"></output>
+        </div>
+        <div class="canvas-info-row" id="canvasInfo"></div>
       </section>
       <aside class="panel inspector">
         <section
           class="menu-section image-menu-section menu-block"
           id="menu-image"
         >
-          <div class="menu-title">Single image controls</div>
+          <div class="menu-title image-context-title">
+            <img id="selectedThumbnail" alt="" hidden />
+            <span data-i18n="image.title"></span>
+            <span id="selectedName" hidden></span>
+          </div>
           <div class="menu-section-content">
-            <h2>Selected image</h2>
-            <div id="emptyInspector" class="muted">
-              No image assigned.
-            </div>
+            <div id="emptyInspector" class="muted" data-i18n="image.empty"></div>
             <div id="inspectorBody" hidden>
-              <p id="selectedName"></p>
-              <label class="checkbox-label"
-                ><input id="snap" type="checkbox" checked /> Snap image edges
-                to grid</label
-              >
+              <label class="checkbox-label">
+                <input id="snap" type="checkbox" checked />
+                <span data-i18n="image.snap"></span>
+              </label>
+              <small class="field-help" data-i18n="image.snapHelp"></small>
               <div class="two">
                 <label
-                  >Row span
+                  data-i18n-before="image.rowSpan"
+                  >
                   <input id="rowSpan" type="number" min="1" value="1" /></label
                 ><label
-                  >Column span
+                  data-i18n-before="image.columnSpan"
+                  >
                   <input id="colSpan" type="number" min="1" value="1"
                 /></label>
               </div>
               <label
-                >Fit
+                data-i18n-before="image.fit"
+                >
                 <select id="fit">
-                  <option value="cover">Cover</option>
-                  <option value="contain">Contain</option>
+                  <option value="cover" data-i18n="image.cover"></option>
+                  <option value="contain" data-i18n="image.contain"></option>
                 </select></label
               >
               <label
-                >Rotation
+                data-i18n-before="image.rotation"
+                >
                 <input
                   id="rotation"
                   type="range"
@@ -297,31 +327,27 @@
                   max="360"
                   step="1"
                   value="0"
-                /><output id="rotationOut">0°</output></label
+                /><output id="rotationOut"></output>
+                <input id="rotationValue" type="number" min="-360" max="360" step="1" value="0" inputmode="decimal" data-i18n-aria-label="image.rotationValueLabel" /></label
               >
-              <div
-                class="quick-buttons"
-                data-target="rotation"
-                data-values="-90,-45,0,45,90"
-              >
-                <button type="button">-90°</button
-                ><button type="button">-45°</button
-                ><button type="button">0°</button
-                ><button type="button">45°</button
-                ><button type="button">90°</button>
-              </div>
-              <div
-                class="quick-buttons"
-                data-target="rotation"
-                data-values="0,90,180,270"
-              >
-                <button type="button">Reset 0</button
-                ><button type="button">90°</button
-                ><button type="button">180°</button
-                ><button type="button">270°</button>
-              </div>
+              <section class="rotation-controls" data-i18n-aria-label="image.rotationControls">
+                <div class="rotation-group-label" data-i18n="image.rotationSteps"></div>
+                <div class="quick-buttons rotation-steps" data-target="rotation" data-steps="-90,-45,45,90">
+                  <button type="button" data-i18n="image.stepMinus90" data-i18n-title="image.stepMinus90Title" data-i18n-aria-label="image.stepMinus90Title"></button
+                  ><button type="button" data-i18n="image.stepMinus45" data-i18n-title="image.stepMinus45Title" data-i18n-aria-label="image.stepMinus45Title"></button
+                  ><button type="button" data-i18n="image.stepPlus45" data-i18n-title="image.stepPlus45Title" data-i18n-aria-label="image.stepPlus45Title"></button
+                  ><button type="button" data-i18n="image.stepPlus90" data-i18n-title="image.stepPlus90Title" data-i18n-aria-label="image.stepPlus90Title"></button>
+                </div>
+                <div class="rotation-group-label" data-i18n="image.rotationPresets"></div>
+                <div class="quick-buttons rotation-presets" data-target="rotation" data-values="0,180,270">
+                  <button type="button" data-i18n="image.preset0" data-i18n-title="image.preset0Title" data-i18n-aria-label="image.preset0Title"></button
+                  ><button type="button" data-i18n="image.preset180" data-i18n-title="image.preset180Title" data-i18n-aria-label="image.preset180Title"></button
+                  ><button type="button" data-i18n="image.preset270" data-i18n-title="image.preset270Title" data-i18n-aria-label="image.preset270Title"></button>
+                </div>
+              </section>
               <label
-                >Zoom
+                data-i18n-before="image.zoom"
+                >
                 <input
                   id="imageZoom"
                   type="range"
@@ -329,73 +355,97 @@
                   max="4"
                   step="0.01"
                   value="1"
-                /><output id="imageZoomOut">1×</output></label
+                /><output id="imageZoomOut"></output>
+                <input id="imageZoomValue" type="number" min="0.1" max="4" step="0.01" value="1" inputmode="decimal" data-i18n-aria-label="image.zoomValueLabel" /></label
               >
               <div
                 class="quick-buttons"
                 data-target="imageZoom"
                 data-delta="0.05"
               >
-                <button type="button" data-action="minus">−5%</button
-                ><button type="button" data-action="plus">+5%</button
-                ><button type="button" data-action="reset">Reset</button>
+                <button type="button" data-action="minus" data-i18n="image.zoomMinus5" data-i18n-title="image.zoomOut5" data-i18n-aria-label="image.zoomOut5"></button
+                ><button type="button" data-action="plus" data-i18n="image.zoomPlus5" data-i18n-title="image.zoomIn5" data-i18n-aria-label="image.zoomIn5"></button
+                ><button type="button" data-action="reset" data-i18n="image.resetZoom" data-i18n-title="image.resetZoom" data-i18n-aria-label="image.resetZoom"></button>
               </div>
               <div class="two">
-                <label>Pan X <input id="panX" type="number" value="0" /></label
+                <label data-i18n-before="image.panX"><input id="panX" type="number" value="0" /></label
                 ><label
-                  >Pan Y <input id="panY" type="number" value="0"
+                  data-i18n-before="image.panY"><input id="panY" type="number" value="0"
                 /></label>
               </div>
               <div class="buttons">
-                <button id="mirrorX">Flip horizontal</button
-                ><button id="mirrorY">Flip vertical</button
-                ><button id="resetTransform" class="secondary">Reset</button
-                ><button id="deletePlacement" class="danger">Remove</button>
+                <button id="mirrorX" class="secondary" data-i18n-title="image.flipHorizontal" data-i18n-aria-label="image.flipHorizontal">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M10 8l-4 4 4 4M14 8l4 4-4 4" /></svg>
+                  <span data-i18n="image.flipHorizontal"></span>
+                </button
+                ><button id="mirrorY" class="secondary" data-i18n-title="image.flipVertical" data-i18n-aria-label="image.flipVertical">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 10l4-4 4 4M8 14l4 4 4-4" /></svg>
+                  <span data-i18n="image.flipVertical"></span>
+                </button
+                ><button id="resetTransform" class="secondary" data-i18n="image.resetImage" data-i18n-title="image.resetImage" data-i18n-aria-label="image.resetImage"></button>
+              </div>
+              <div class="buttons destructive-actions">
+                <button id="deletePlacement" class="danger" data-i18n="image.remove" data-i18n-title="image.remove" data-i18n-aria-label="image.remove"></button>
               </div>
             </div>
           </div>
         </section>
       </aside>
+      <section id="emptyContext" class="context-empty" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="M8 12h8M12 8v8" />
+        </svg>
+        <h2 data-i18n="emptyContext.title"></h2>
+        <p data-i18n="emptyContext.description"></p>
+        <button id="emptyGalleryButton" type="button" data-i18n="emptyContext.gallery"></button>
+      </section>
     </main>
-    <nav class="bottom-toolbar" aria-label="Menu principali">
+    <nav class="bottom-toolbar" data-i18n-aria-label="navigation.main">
       <button
         type="button"
         data-menu="gallery"
-        aria-label="Gallery"
-        title="Gallery"
+        data-i18n-aria-label="navigation.gallery"
+        data-i18n-title="navigation.gallery"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <circle cx="8" cy="9" r="1.5" />
           <path d="m5 17 4-4 3 3 2-2 5 3" />
-        </svg></button
-      ><button
+        </svg>
+        <span data-i18n="navigation.gallery"></span>
+      </button>
+      <button
         type="button"
         data-menu="canvas"
-        aria-label="Canvas"
-        title="Canvas"
+        data-i18n-aria-label="navigation.canvas"
+        data-i18n-title="navigation.canvas"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="3" width="16" height="18" rx="2" />
           <path d="M8 7h8M8 11h8M8 15h5" />
-        </svg></button
-      ><button
+        </svg>
+        <span data-i18n="navigation.canvas"></span>
+      </button>
+      <button
         type="button"
         data-menu="grid"
-        aria-label="Grid and padding"
-        title="Grid and padding"
+        data-i18n-aria-label="navigation.grid"
+        data-i18n-title="navigation.grid"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="4" width="6" height="6" />
           <rect x="14" y="4" width="6" height="6" />
           <rect x="4" y="14" width="6" height="6" />
           <rect x="14" y="14" width="6" height="6" />
-        </svg></button
-      ><button
+        </svg>
+        <span data-i18n="navigation.grid"></span>
+      </button>
+      <button
         type="button"
         data-menu="pattern"
-        aria-label="Pattern"
-        title="Pattern"
+        data-i18n-aria-label="navigation.spacing"
+        data-i18n-title="navigation.spacing"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="6" cy="6" r="1.5" />
@@ -407,27 +457,32 @@
           <circle cx="6" cy="18" r="1.5" />
           <circle cx="12" cy="18" r="1.5" />
           <circle cx="18" cy="18" r="1.5" />
-        </svg></button
-      ><button
+        </svg>
+        <span data-i18n="navigation.spacing"></span>
+      </button>
+      <button
         type="button"
         data-menu="image"
-        aria-label="Image"
-        title="Image"
+        data-i18n-aria-label="navigation.image"
+        data-i18n-title="navigation.image"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="8" cy="9" r="1.5" />
-          <path d="m5 17 4-4 3 3 3-4 4 5" />
-        </svg></button
-      ><button
+          <rect x="4" y="4" width="16" height="16" rx="1.5" />
+          <path d="M8 4v3M16 4v3M8 17v3M16 17v3M4 9h3M4 15h3M17 9h3M17 15h3" />
+          <path d="m8 15 2.5-2.5L13 15l2-3 2 4H8z" />
+        </svg>
+        <span data-i18n="navigation.image"></span>
+      </button>
+      <button
         type="button"
         data-menu="export"
-        aria-label="Export"
-        title="Export"
+        data-i18n-aria-label="navigation.export"
+        data-i18n-title="navigation.export"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
         </svg>
+        <span data-i18n="navigation.export"></span>
       </button>
     </nav>
     <script src="app.js"></script>
