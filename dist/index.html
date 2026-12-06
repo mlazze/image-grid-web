@@ -22,8 +22,10 @@
           class="menu-section preset-menu-section menu-block"
           id="canvasMenu"
         >
-          <div class="menu-title" data-i18n="canvas.dimensions"></div>
-          <p id="canvasAspectDetail" class="field-help"></p>
+          <div class="menu-title canvas-context-title">
+            <span data-i18n="canvas.dimensions"></span>
+            <span id="canvasAspectChip" class="aspect-chip"></span>
+          </div>
           <div class="menu-section-content">
             <label class="preset-selector" data-i18n-before="canvas.preset"
               >
@@ -263,22 +265,51 @@
         <div class="canvas-zoom-row">
           <div class="canvas-zoom">
             <div class="zoom-presets">
-            <button type="button" data-view-zoom="0.5" data-i18n="zoom.preset50"></button
-            ><button type="button" data-view-zoom="0.75" data-i18n="zoom.preset75"></button
-            ><button type="button" data-view-zoom="1" data-i18n="zoom.preset100"></button
-            ><button type="button" data-view-zoom="1.25" data-i18n="zoom.preset125"></button
-            ><button type="button" data-view-zoom="1.5" data-i18n="zoom.preset150"></button>
+              <button type="button" data-view-zoom="0.5" data-i18n="zoom.preset50"></button
+              ><button type="button" data-view-zoom="0.75" data-i18n="zoom.preset75"></button
+              ><button type="button" data-view-zoom="1" data-i18n="zoom.preset100"></button
+              ><button type="button" data-view-zoom="1.25" data-i18n="zoom.preset125"></button
+              ><button type="button" data-view-zoom="1.5" data-i18n="zoom.preset150"></button>
             </div>
             <div class="fit-presets">
               <button type="button" data-view-fit="width" data-i18n="zoom.fitShortWidth" data-i18n-title="zoom.fitWidth" data-i18n-aria-label="zoom.fitWidth"></button
               ><button type="button" data-view-fit="height" data-i18n="zoom.fitShortHeight" data-i18n-title="zoom.fitHeight" data-i18n-aria-label="zoom.fitHeight"></button
               ><button type="button" data-view-fit="both" data-i18n="zoom.fitShortBoth" data-i18n-title="zoom.fitBoth" data-i18n-aria-label="zoom.fitBoth"></button>
             </div>
-            <button id="fitCanvas" type="button" data-i18n="zoom.fit" data-i18n-title="zoom.fitFull" data-i18n-aria-label="zoom.fitFull"></button>
           </div>
-          <output class="zoom-readout" id="zoomReadout"></output>
+          <div class="mobile-zoom-controls">
+            <button id="zoomOut" type="button" data-i18n="zoom.outSymbol" data-i18n-title="zoom.zoomOut" data-i18n-aria-label="zoom.zoomOut"></button>
+            <div class="zoom-popover-anchor">
+              <button id="zoomMenuToggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="zoomPresetMenu">
+                <output class="zoom-readout" id="zoomReadout"></output>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div id="zoomPresetMenu" class="viewport-popover" role="menu" data-i18n-aria-label="zoom.zoomPresetsLabel" hidden>
+                <button type="button" role="menuitem" data-view-zoom="0.5" data-i18n="zoom.preset50"></button>
+                <button type="button" role="menuitem" data-view-zoom="0.75" data-i18n="zoom.preset75"></button>
+                <button type="button" role="menuitem" data-view-zoom="1" data-i18n="zoom.preset100"></button>
+                <button type="button" role="menuitem" data-view-zoom="1.25" data-i18n="zoom.preset125"></button>
+                <button type="button" role="menuitem" data-view-zoom="1.5" data-i18n="zoom.preset150"></button>
+              </div>
+            </div>
+            <button id="zoomIn" type="button" data-i18n="zoom.inSymbol" data-i18n-title="zoom.zoomIn" data-i18n-aria-label="zoom.zoomIn"></button>
+            <div class="zoom-popover-anchor">
+              <button id="fitCanvas" type="button" data-i18n-title="zoom.fitFull" data-i18n-aria-label="zoom.fitFull" aria-haspopup="menu" aria-expanded="false" aria-controls="fitMenuPopover">
+                <span data-i18n="zoom.fit"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div id="fitMenuPopover" class="viewport-popover" role="menu" data-i18n-aria-label="zoom.fitMenuLabel" hidden>
+                <button type="button" role="menuitem" data-view-fit="both" data-i18n="zoom.fitBoth"></button>
+                <button type="button" role="menuitem" data-view-fit="width" data-i18n="zoom.fitWidth"></button>
+                <button type="button" role="menuitem" data-view-fit="height" data-i18n="zoom.fitHeight"></button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="canvas-info-row" id="canvasInfo"></div>
+        <div class="canvas-info-row" id="canvasInfo">
+          <span id="canvasDimensionsInfo"></span>
+          <span id="canvasGridInfo" class="canvas-grid-info"></span>
+        </div>
       </section>
       <aside class="panel inspector">
         <section
@@ -293,11 +324,16 @@
           <div class="menu-section-content">
             <div id="emptyInspector" class="muted" data-i18n="image.empty"></div>
             <div id="inspectorBody" hidden>
-              <label class="checkbox-label">
-                <input id="snap" type="checkbox" checked />
-                <span data-i18n="image.snap"></span>
-              </label>
-              <small class="field-help" data-i18n="image.snapHelp"></small>
+              <div class="snap-control">
+                <label class="checkbox-label">
+                  <input id="snap" type="checkbox" checked />
+                  <span data-i18n="image.snap"></span>
+                </label>
+                <button id="snapHelpToggle" class="info-button" type="button" data-i18n="image.infoSymbol" data-i18n-title="image.snapHelp" data-i18n-aria-label="image.snapHelp" aria-haspopup="dialog" aria-expanded="false" aria-controls="snapHelpPopover"></button>
+                <div id="snapHelpPopover" class="viewport-popover control-popover" role="dialog" data-i18n-aria-label="image.snapHelp" hidden>
+                  <p data-i18n="image.snapHelp"></p>
+                </div>
+              </div>
               <div class="two">
                 <label
                   data-i18n-before="image.rowSpan"
@@ -309,14 +345,13 @@
                   <input id="colSpan" type="number" min="1" value="1"
                 /></label>
               </div>
-              <label
-                data-i18n-before="image.fit"
-                >
+              <label class="fit-label" data-i18n-before="image.fit">
                 <select id="fit">
                   <option value="cover" data-i18n="image.cover"></option>
                   <option value="contain" data-i18n="image.contain"></option>
-                </select></label
-              >
+                </select>
+              </label>
+              <small id="fitHelp" class="field-help"></small>
               <label
                 data-i18n-before="image.rotation"
                 >

@@ -42,7 +42,9 @@ const STRINGS = {
       aspectReadout: "Canvas aspect ratio: {ratio} ({decimal})",
       presetSummary: "{width}×{height} px · {widthMm}×{heightMm} mm",
       customDescription: "Set all parameters manually",
-      status: "{width} × {height} px · {widthMm} × {heightMm} mm · {rows} × {columns}",
+      status: "{width} × {height} px · {widthMm} × {heightMm} mm · {rows}×{columns} grid",
+      statusDimensions: "{width} × {height} px · {widthMm} × {heightMm} mm",
+      statusGrid: "· {rows}×{columns} grid",
     },
     grid: {
       title: "Grid",
@@ -76,6 +78,7 @@ const STRINGS = {
       selected: "Selected",
       empty: "No image assigned.",
       snap: "Snap to grid",
+      infoSymbol: "ⓘ",
       snapHelp: "Align image edges with nearby grid edges",
       rowSpan: "Row span",
       columnSpan: "Column span",
@@ -155,8 +158,20 @@ const STRINGS = {
       fitShortBoth: "Fit all",
       fit: "Fit",
       fitFull: "Fit canvas to view",
+      fitMenuLabel: "Canvas fit options",
+      zoomPresetsLabel: "Zoom levels",
+      outSymbol: "−",
+      inSymbol: "+",
+      zoomOut: "Zoom out",
+      zoomIn: "Zoom in",
       percent: "{value}%",
       currentPercent: "Current canvas zoom: {value}%",
+      outSymbol: "−",
+      inSymbol: "+",
+      zoomOut: "Zoom out",
+      zoomIn: "Zoom in",
+      zoomPresetsLabel: "Zoom levels",
+      fitMenuLabel: "Canvas fit options",
       preset50: "50%",
       preset75: "75%",
       preset100: "100%",
@@ -246,9 +261,9 @@ const presets = {
     b: 50,
     r: 81,
     outer: 0,
-    pad: 34,
+    pad: 130,
     dpi: 367.92,
-    mode: "overlay",
+    mode: "layout",
   },
   "instax-edge": {
     w: 1434,
@@ -258,9 +273,9 @@ const presets = {
     b: 43,
     r: 54,
     outer: 0,
-    pad: 34,
+    pad: 130,
     dpi: 367.92,
-    mode: "overlay",
+    mode: "layout",
   },
 };
 const zoomPresetButtons = Array.from(
@@ -741,15 +756,26 @@ function render(includeGuides = true) {
     Math.abs(scale - fitBothScale) > 0.005 ||
     state.viewPanX !== 0 ||
     state.viewPanY !== 0;
-  document.querySelector(".workspace").classList.toggle("has-zoom", zoomed);
-  $("fitCanvas").hidden = !zoomed;
+  let workspace = document.querySelector(".workspace"),
+    fitActive =
+      (state.viewMode !== "manual" || Math.abs(scale - fitBothScale) < 0.005) &&
+      state.viewPanX === 0 &&
+      state.viewPanY === 0;
+  workspace.classList.toggle("has-zoom", zoomed);
+  $("fitCanvas").classList.toggle("active", fitActive);
+  $("fitCanvas").setAttribute("aria-pressed", String(fitActive));
+  document.querySelectorAll("[data-view-fit]").forEach((button) => {
+    let active = state.viewMode === button.dataset.viewFit;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   let zoomPercent = Math.round(scale * 100);
   $("zoomReadout").textContent = t("zoom.percent", { value: zoomPercent });
   $("zoomReadout").title = t("zoom.currentPercent", { value: zoomPercent });
-  $("zoomReadout").setAttribute(
-    "aria-label",
-    t("zoom.currentPercent", { value: zoomPercent }),
-  );
+  let currentZoomLabel = t("zoom.currentPercent", { value: zoomPercent });
+  $("zoomReadout").setAttribute("aria-label", currentZoomLabel);
+  $("zoomMenuToggle").title = currentZoomLabel;
+  $("zoomMenuToggle").setAttribute("aria-label", currentZoomLabel);
   zoomPresetButtons.forEach((button) => {
     let active = Math.abs(scale - Number(button.dataset.viewZoom)) < 0.005;
     button.classList.toggle("active", active);
@@ -796,28 +822,36 @@ function render(includeGuides = true) {
   if (includeGuides) drawEmptySlotLabels();
   if (includeGuides && s.mode === "overlay") {
     ctx.save();
-    ctx.strokeStyle = "#d34b4b";
-    ctx.setLineDash([10, 7]);
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(64, 88, 200, 0.5)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
     ctx.strokeRect(s.l, s.t, s.w - s.l - s.r, s.h - s.t - s.b);
     ctx.restore();
   }
   if (includeGuides && state.drag) drawDrag();
-  $("canvasInfo").textContent = t("canvas.status", {
+  let statusValues = {
     width: s.w,
     height: s.h,
-    widthMm: ((s.w / (s.dpi || 96)) * 25.4).toFixed(0),
-    heightMm: ((s.h / (s.dpi || 96)) * 25.4).toFixed(0),
+    widthMm: ((s.w / (s.dpi || 96)) * 25.4).toFixed(1),
+    heightMm: ((s.h / (s.dpi || 96)) * 25.4).toFixed(1),
     rows: s.rows,
     columns: s.cols,
-  });
+  };
+  $("canvasDimensionsInfo").textContent = t(
+    "canvas.statusDimensions",
+    statusValues,
+  );
+  $("canvasGridInfo").textContent = t("canvas.statusGrid", statusValues);
+  $("canvasInfo").setAttribute("aria-label", t("canvas.status", statusValues));
   let gcd = (a, b) => (b ? gcd(b, a % b) : a),
     g = gcd(s.w, s.h);
   let aspectText = t("canvas.aspectReadout", {
     ratio: `${s.w / g}:${s.h / g}`,
     decimal: (s.w / s.h).toFixed(3),
   });
-  $("canvasAspectDetail").textContent = aspectText;
+  $("canvasAspectChip").textContent = `${s.w / g}:${s.h / g}`;
+  $("canvasAspectChip").title = aspectText;
+  $("canvasAspectChip").setAttribute("aria-label", aspectText);
   syncMetricUnits();
 }
 function drawEmptySlotLabels() {
@@ -921,12 +955,10 @@ function drawPlacement(p, showSelection = true) {
   ctx.restore();
   if (showSelection && p.id === state.selectedPlacement) {
     ctx.save();
-    ctx.strokeStyle = "#075bc9";
-    ctx.lineWidth = 7;
-    ctx.setLineDash([14, 6]);
+    ctx.strokeStyle = "#4058c8";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = "#3578e51a";
-    ctx.fillRect(x, y, w, h);
     ctx.restore();
   }
 }
@@ -1231,33 +1263,115 @@ canvas.onwheel = (e) => {
   renderInspector();
   render();
 };
+let activeMobilePopover = null;
+let activeMobilePopoverToggle = null;
+function closeMobilePopover(restoreFocus = false) {
+  if (!activeMobilePopover) return;
+  activeMobilePopover.hidden = true;
+  activeMobilePopoverToggle?.setAttribute("aria-expanded", "false");
+  let toggle = activeMobilePopoverToggle;
+  activeMobilePopover = null;
+  activeMobilePopoverToggle = null;
+  if (restoreFocus) toggle?.focus();
+}
+function positionMobilePopover(toggle, popover) {
+  let viewport = window.visualViewport,
+    viewportTop = viewport?.offsetTop || 0,
+    viewportHeight = viewport?.height || window.innerHeight,
+    nav = $(".bottom-toolbar"),
+    navVisible = getComputedStyle(nav).display !== "none",
+    navTop = nav.getBoundingClientRect().top,
+    safeTop = parseFloat(getComputedStyle(document.body).paddingTop) || 0,
+    safeBottom = parseFloat(getComputedStyle(nav).paddingBottom) || 0,
+    topLimit = Math.max(viewportTop + 8, safeTop + 8),
+    bottomLimit = navVisible
+      ? navTop - 8
+      : viewportTop + viewportHeight - safeBottom - 8,
+    rect = toggle.getBoundingClientRect(),
+    maxWidth = Math.max(0, document.documentElement.clientWidth - 16),
+    width = Math.min(Math.max(rect.width, 12 * 16), maxWidth);
+  popover.style.width = `${width}px`;
+  popover.style.maxHeight = `${Math.max(44, bottomLimit - topLimit)}px`;
+  let height = Math.min(popover.scrollHeight, bottomLimit - topLimit),
+    below = bottomLimit - rect.bottom - 8,
+    above = rect.top - topLimit - 8,
+    openBelow = below >= height || below >= above,
+    top = openBelow ? rect.bottom + 8 : rect.top - height - 8;
+  popover.style.top = `${Math.max(topLimit, Math.min(top, bottomLimit - height))}px`;
+  popover.style.left = `${Math.max(8, Math.min(rect.left, maxWidth + 8 - width))}px`;
+}
+function openMobilePopover(toggle, popover) {
+  closeMobilePopover();
+  activeMobilePopover = popover;
+  activeMobilePopoverToggle = toggle;
+  popover.hidden = false;
+  toggle.setAttribute("aria-expanded", "true");
+  positionMobilePopover(toggle, popover);
+  requestAnimationFrame(() => positionMobilePopover(toggle, popover));
+}
+function toggleMobilePopover(toggle, popover) {
+  if (activeMobilePopover === popover) {
+    closeMobilePopover();
+    return;
+  }
+  openMobilePopover(toggle, popover);
+}
+$("zoomMenuToggle").onclick = () =>
+  toggleMobilePopover($("zoomMenuToggle"), $("zoomPresetMenu"));
+$("fitCanvas").onclick = () =>
+  toggleMobilePopover($("fitCanvas"), $("fitMenuPopover"));
+$("snapHelpToggle").onclick = () =>
+  toggleMobilePopover($("snapHelpToggle"), $("snapHelpPopover"));
+function adjustViewZoom(direction) {
+  state.viewMode = "manual";
+  state.viewZoom = Math.max(
+    0.1,
+    Math.min(4, renderedViewScale * (direction > 0 ? 1.1 : 1 / 1.1)),
+  );
+  render();
+}
+$("zoomOut").onclick = () => adjustViewZoom(-1);
+$("zoomIn").onclick = () => adjustViewZoom(1);
 document.querySelectorAll("[data-view-zoom]").forEach(
-  (b) =>
-    (b.onclick = () => {
+  (button) =>
+    (button.onclick = () => {
+      closeMobilePopover();
       state.viewMode = "manual";
-      state.viewZoom = Number(b.dataset.viewZoom);
+      state.viewZoom = Number(button.dataset.viewZoom);
       state.viewPanX = 0;
       state.viewPanY = 0;
       render();
     }),
 );
 document.querySelectorAll("[data-view-fit]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      state.viewMode = b.dataset.viewFit;
+  (button) =>
+    (button.onclick = () => {
+      closeMobilePopover();
+      state.viewMode = button.dataset.viewFit;
       state.viewZoom = 1;
       state.viewPanX = 0;
       state.viewPanY = 0;
       render();
     }),
 );
-$("fitCanvas").onclick = () => {
-  state.viewMode = "both";
-  state.viewZoom = 1;
-  state.viewPanX = 0;
-  state.viewPanY = 0;
-  render();
-};
+document.addEventListener("pointerdown", (event) => {
+  if (
+    activeMobilePopover &&
+    !activeMobilePopover.contains(event.target) &&
+    !activeMobilePopoverToggle?.contains(event.target)
+  )
+    closeMobilePopover();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && activeMobilePopover) {
+    event.preventDefault();
+    closeMobilePopover(true);
+  }
+});
+window.visualViewport?.addEventListener("resize", () => {
+  if (activeMobilePopover)
+    positionMobilePopover(activeMobilePopoverToggle, activeMobilePopover);
+});
 const menuElements = {
   gallery: $("menu-gallery"),
   canvas: $("canvasMenu"),
@@ -1355,6 +1469,9 @@ function renderInspector() {
   $("rowSpan").value = p.rowSpan;
   $("colSpan").value = p.colSpan;
   $("fit").value = p.fit;
+  $("fitHelp").textContent = t(
+    p.fit === "cover" ? "image.coverHelp" : "image.containHelp",
+  );
   $("rotation").value = p.rotation;
   $("rotationOut").value = t("units.rotationValue", {
     value: p.rotation,
@@ -1516,7 +1633,15 @@ function enhanceSelects() {
         s.id === "preset"
           ? presetDescription(o.value)
           : descriptions[s.id]?.[i] || t("select.choose");
-      b.innerHTML = `<strong>${o.textContent}</strong><small>${description}</small>`;
+      if (s.id === "fit") {
+        let icon =
+          o.value === "cover"
+            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 16l4-4 3 3 3-5"/></svg>'
+            : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>';
+        b.innerHTML = `${icon}<strong>${o.textContent}</strong>`;
+      } else {
+        b.innerHTML = `<strong>${o.textContent}</strong><small>${description}</small>`;
+      }
       b.title = t("actions.selectOption", {
         label: o.textContent,
         description,

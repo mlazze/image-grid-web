@@ -37,7 +37,7 @@ La tab bar contiene sei voci con icona, etichetta inglese e nome accessibile:
 
 Un solo pannello è visibile alla volta. Il primo click apre la sezione, il secondo la chiude; il tab attivo è evidenziato. La selezione di un’immagine sulla griglia aggiorna la selezione ma non cambia automaticamente tab.
 
-Su mobile il foglio resta intero in modalità Fit all all’avvio; il pinch a due dita regola zoom e pan. Il chip Fit appare quando scala o posizione si discostano dal fit. La riga zoom e la riga info (px, mm e griglia) sono sotto il foglio, mai sovrapposte all’immagine. Su desktop i preset percentuali sono mostrati su un’unica riga. La scala visuale non modifica la risoluzione di export.
+Su mobile il foglio resta intero in modalità Fit all all’avvio; il pinch a due dita regola zoom e pan. Sotto il foglio ci sono due righe compatte: controlli zoom e informazioni (`px`, mm con un decimale e griglia). Queste righe non si sovrappongono all’immagine. Il menu zoom mobile offre preset percentuali e opzioni Fit in popover accessibili, confinati nel viewport e chiudibili con tap esterno o `Escape`. Su desktop i preset percentuali sono mostrati su un’unica riga. La scala visuale non modifica la risoluzione di export.
 
 Il pannello Canvas contiene preset, dimensioni e safe area.
 
@@ -120,7 +120,8 @@ Preset attuali:
 Canvas: 1434×902 px
 Safe area: top 51, left 81, bottom 50, right 81 px
 Padding esterno: 0 px
-Padding immagini: 34 px
+Padding immagini: 130 px
+Safe area usage: respect in layout
 DPI: 367.92
 ```
 
@@ -130,7 +131,8 @@ DPI: 367.92
 Canvas: 1434×902 px
 Safe area: top 44, left 54, bottom 43, right 54 px
 Padding esterno: 0 px
-Padding immagini: 34 px
+Padding immagini: 130 px
+Safe area usage: respect in layout
 DPI: 367.92
 ```
 
@@ -297,11 +299,11 @@ Il comando `Start over` richiede conferma e ricarica il pathname corrente senza 
 
 - UI language: English. Format names, units, and standard technical terms (for example PNG, JPEG, px, mm, and DPI) remain unchanged.
 - Keep all user-facing copy in the `STRINGS.en` dictionary in `dist/app.js`; markup references translation keys and visible text is applied during startup.
-- L’interfaccia usa un solo font UI di sistema. Il monospace è riservato ai valori numerici e usa `font-variant-numeric: tabular-nums`; etichette, unità e testi di supporto usano il font UI.
+- L’interfaccia usa un solo font UI di sistema, inclusi i campi numerici; i numeri usano `font-variant-numeric: tabular-nums`.
 - La palette usa un solo accento indaco/blu, neutri e rosso esclusivamente per errori o azioni distruttive. Colori, raggi, ombre, spaziature, tipografia e durate sono definiti come token CSS; il tema scuro riusa gli stessi token con valori adattati a `prefers-color-scheme`.
-- I controlli principali sono touch-friendly (target minimo 32 px, preferibilmente 36–40 px), con contrasto WCAG AA e un focus ring visibile di almeno 2 px. Hover, active e disabled hanno stati distinguibili e le animazioni rispettano `prefers-reduced-motion`.
+- I controlli touch hanno target minimo 44×44 px e contrasto WCAG AA; il focus ring è visibile e spesso almeno 2 px. Hover, active e disabled hanno stati distinguibili e le animazioni rispettano `prefers-reduced-motion`.
 - Gli input number hanno pulsanti contestuali di incremento/decremento e Ripristina; i pulsanti rapidi restano secondari. I campi Pan X/Y usano i pulsanti contestuali in overlay, come gli altri campi numerici.
-- Le unità (`px`, `mm`, `DPI`, ecc.) devono essere visibili. Il testo di conversione è testo di supporto leggibile, non monospace.
+- Le unità (`px`, `mm`, `DPI`, ecc.) sono visibili. Le conversioni mm sono testo di supporto UI, con tabular figures e un decimale nella riga info del canvas.
 - Gli input affiancati restano allineati anche quando uno dei campi mostra un testo di aiuto.
 - Le scelte con poche opzioni usano liste leggibili, non card strette con testo troncato; superfici leggere, bordi discreti e ombre contenute mantengono la gerarchia visiva.
 - Lo stato selezionato è indicato da colore e bordo; evitare decorazioni ridondanti.
